@@ -5,6 +5,7 @@ import { AyudaModulo } from "@/components/ayuda/ayuda-modulo";
 import { SeccionDocumentos } from "@/components/fichas/documentos";
 import { FormularioParte } from "@/components/fichas/formulario-parte";
 import { Historial } from "@/components/fichas/historial";
+import { Pestanas } from "@/components/fichas/pestanas";
 import { SeccionPolizas } from "@/components/polizas/seccion-polizas";
 import { polizasDe } from "@/lib/polizas/datos";
 import { SeccionSiniestros } from "@/components/siniestros/seccion-siniestros";
@@ -62,7 +63,7 @@ export default async function FichaParte({ params, searchParams }: PageProps<"/p
       <Encabezado
         volver={{ href: "/personas/fichas", etiqueta: "Personas" }}
         titulo={p.nombre}
-        subtitulo={`${p.tipo_identificacion}-${p.numero_identificacion} · ${natural ? "Persona natural" : "Empresa u organización"} · ${nombres[empresa] ?? empresa}`}
+        subtitulo={`${p.tipo_identificacion}-${p.numero_identificacion} · ${natural ? "Persona natural" : "Empresa u organización"} · ${p.segmento === "externo" ? "Externo" : "Interno"} · ${nombres[empresa] ?? empresa}`}
         ayuda={<AyudaModulo guia={guia("personas")} />}
         acciones={
           <div className="flex flex-wrap items-center gap-2">
@@ -99,64 +100,91 @@ export default async function FichaParte({ params, searchParams }: PageProps<"/p
           <MensajeEstado tipo="exito">Ficha creada. Ahora puedes agregar sus documentos.</MensajeEstado>
         </div>
       )}
-      <div className="flex flex-col gap-6">
-        <Seccion titulo="Datos">
-          {registrar ? (
-            <FormularioParte
-              valores={{ ...bruta, tipo: natural ? "natural" : "juridica", ...(sensibles ? {} : { fecha_nacimiento: null, telefono: null, correo: null, direccion: null }) }}
-              tiposId={tiposId}
-              funciones={funciones}
-              verSensibles={sensibles}
-            />
-          ) : (
-            <Datos
-              filas={[
-                ["Identificación", `${p.tipo_identificacion}-${p.numero_identificacion}`],
-                ...(natural ? ([["Fecha de nacimiento", p.fecha_nacimiento]] as [string, string | null][]) : ([["Funciones", p.funciones.join(", ")]] as [string, string][])),
-                ["Teléfono", p.telefono],
-                ["Correo", p.correo],
-                ["Dirección", p.direccion],
-                ["Observaciones", p.observaciones],
-              ]}
-            />
-          )}
-        </Seccion>
-
-
-        <Seccion titulo="Vehículos y propiedades" descripcion="Activos donde figura como propietario legal o responsable administrativo.">
-          <Tabla
-            columnas={["Activo", "Rol", "Desde", "Hasta"]}
-            vacio="No figura como titular de ningún activo."
-            filas={bienes.map((t) => [
-              <Link key="a" href={t.id_vehiculo ? `/activos/vehiculos/${t.id_vehiculo}` : `/activos/propiedades/${t.id_propiedad}`} className="text-marca-700 hover:underline dark:text-marca-400">
-                {t.activo}
-              </Link>,
-              ROLES_TITULAR[t.rol as keyof typeof ROLES_TITULAR] ?? t.rol,
-              t.desde,
-              t.hasta ?? "—",
-            ])}
-          />
-        </Seccion>
-
-        <SeccionDocumentos ficha={{ tipo: "parte", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} />
-        <SeccionPolizas filas={polizas} hoy={hoyPlanta()} />
-        <SeccionSiniestros filas={siniestros} />
-        {absorbidas.length > 0 && (
-          <Seccion titulo="Fichas fusionadas en esta" descripcion="Duplicados que se consolidaron aquí. Se revierten desde Personas duplicadas.">
-            <Tabla
-              columnas={["Ficha", "Fecha", "Registros", "Motivo"]}
-              vacio=""
-              filas={absorbidas.map((f) => [
-                <Link key="o" href={`/personas/${f.idOrigen}`} className="text-marca-700 hover:underline dark:text-marca-400">{f.origen}</Link>,
-                f.fecha.toISOString().slice(0, 10),
-                f.movidas,
-                f.motivo,
-              ])}
-            />
-          </Seccion>
-        )}
-        <Historial eventos={historial} />
-      </div>
+      <Pestanas
+        pestanas={[
+          {
+            id: "datos",
+            titulo: "Datos",
+            contenido: (
+              <Seccion titulo="Datos">
+                {registrar ? (
+                  <FormularioParte
+                    valores={{ ...bruta, tipo: natural ? "natural" : "juridica", ...(sensibles ? {} : { fecha_nacimiento: null, telefono: null, correo: null, direccion: null }) }}
+                    tiposId={tiposId}
+                    funciones={funciones}
+                    verSensibles={sensibles}
+                  />
+                ) : (
+                  <Datos
+                    filas={[
+                      ["Identificación", `${p.tipo_identificacion}-${p.numero_identificacion}`],
+                ["Segmento", p.segmento === "externo" ? "Externo" : "Interno"],
+                      ...(natural ? ([["Fecha de nacimiento", p.fecha_nacimiento]] as [string, string | null][]) : ([["Funciones", p.funciones.join(", ")]] as [string, string][])),
+                      ["Teléfono", p.telefono],
+                      ["Correo", p.correo],
+                      ["Dirección", p.direccion],
+                      ["Observaciones", p.observaciones],
+                    ]}
+                  />
+                )}
+              </Seccion>
+            ),
+          },
+          {
+            id: "bienes",
+            titulo: "Vehículos y propiedades",
+            cuenta: bienes.length,
+            contenido: (
+              <Seccion titulo="Vehículos y propiedades" descripcion="Activos donde figura como propietario legal o responsable administrativo.">
+                <Tabla
+                  columnas={["Activo", "Rol", "Desde", "Hasta"]}
+                  vacio="No figura como titular de ningún activo."
+                  filas={bienes.map((t) => [
+                    <Link key="a" href={t.id_vehiculo ? `/activos/vehiculos/${t.id_vehiculo}` : `/activos/propiedades/${t.id_propiedad}`} className="text-marca-700 hover:underline dark:text-marca-400">
+                      {t.activo}
+                    </Link>,
+                    ROLES_TITULAR[t.rol as keyof typeof ROLES_TITULAR] ?? t.rol,
+                    t.desde,
+                    t.hasta ?? "—",
+                  ])}
+                />
+              </Seccion>
+            ),
+          },
+          { id: "polizas", titulo: "Pólizas", cuenta: polizas.length, contenido: <SeccionPolizas filas={polizas} hoy={hoyPlanta()} /> },
+          { id: "siniestros", titulo: "Siniestros", cuenta: siniestros.length, contenido: <SeccionSiniestros filas={siniestros} /> },
+          {
+            id: "documentos",
+            titulo: "Documentos",
+            cuenta: documentos.length,
+            contenido: <SeccionDocumentos ficha={{ tipo: "parte", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} />,
+          },
+          ...(absorbidas.length > 0
+            ? [
+                {
+                  id: "fusionadas",
+                  titulo: "Fusionadas",
+                  cuenta: absorbidas.length,
+                  contenido: (
+                  <Seccion titulo="Fichas fusionadas en esta" descripcion="Duplicados que se consolidaron aquí. Se revierten desde Personas duplicadas.">
+                    <Tabla
+                      columnas={["Ficha", "Fecha", "Registros", "Motivo"]}
+                      vacio=""
+                      filas={absorbidas.map((f) => [
+                        <Link key="o" href={`/personas/${f.idOrigen}`} className="text-marca-700 hover:underline dark:text-marca-400">{f.origen}</Link>,
+                        f.fecha.toISOString().slice(0, 10),
+                        f.movidas,
+                        f.motivo,
+                      ])}
+                    />
+                  </Seccion>
+                  ),
+                },
+              ]
+            : []),
+          { id: "historial", titulo: "Historial", contenido: <Historial eventos={historial} /> },
+        ]}
+      />
     </main>
   );
 }

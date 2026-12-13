@@ -6,6 +6,7 @@ import { prepararRenovacion } from "@/actions/endosos";
 import { AyudaModulo } from "@/components/ayuda/ayuda-modulo";
 import { SeccionDocumentos } from "@/components/fichas/documentos";
 import { Historial } from "@/components/fichas/historial";
+import { Pestanas } from "@/components/fichas/pestanas";
 import { Datos, Encabezado, Insignia, Tabla } from "@/components/fichas/piezas";
 import { BotonAccion } from "@/components/formularios/boton-accion";
 import { Seccion } from "@/components/formularios/controles";
@@ -44,47 +45,62 @@ export default async function FichaPoliza({ params }: PageProps<"/polizas/[id]">
         ayuda={<AyudaModulo guia={guia("polizas")} />}
         acciones={ultimo && <Insignia estado={ultimo.vigencia} />}
       />
-      <div className="flex flex-col gap-6">
-        <Seccion titulo="Vigencias" descripcion="Cada renovación es un período nuevo; los anteriores se conservan sin cambios.">
-          <Tabla
-            columnas={["Período", "Vigencia", "Asegurados", "Suma asegurada", "Prima", "Estado"]}
-            vacio="Sin vigencias."
-            filas={p.periodos.map((x) => [
-              <Link key="n" href={`/polizas/periodos/${x.id}`} className="font-medium text-marca-700 hover:underline dark:text-marca-400">
-                Período {x.numero}
-              </Link>,
-              `${x.desde} → ${x.hasta}`,
-              x.asegurados,
-              <span key="s" className="tabular-nums">{formatearImporte(x.sumaAsegurada, x.moneda)}</span>,
-              <span key="p" className="tabular-nums">
-                {formatearImporte(x.primaTotal, x.moneda)}
-                {x.sinCalcular > 0 && <span className="block text-xs text-tinta-tenue">{x.sinCalcular} coberturas sin calcular</span>}
-              </span>,
-              <Insignia key="e" estado={x.vigencia} />,
-            ])}
-          />
-          {renovable && (
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <BotonAccion accion={prepararRenovacion} ocultos={{ id_periodo: String(ultimo.id) }} variante="primario">
-                Preparar renovación ({ultimo.hasta} en adelante)
-              </BotonAccion>
-              <p className="text-xs text-tinta-tenue">Copia asegurados elegibles, coberturas, partes y tarifas para revisarlos antes de confirmar.</p>
-            </div>
-          )}
-        </Seccion>
-        <Seccion titulo="Datos de la póliza">
-          <Datos filas={[["Número", p.numero], ["Aseguradora", <Link key="a" href={`/personas/${p.id_aseguradora}`} className="text-marca-700 hover:underline dark:text-marca-400">{p.aseguradora}</Link>], ["Ramo", p.ramo], ["Estado", p.estado === "activa" ? "Activa" : "Cancelada"]]} />
-          {registrar ? (
-            <FormularioAccion accion={guardarDescripcionPoliza} ocultos={{ id: String(id) }} boton="Guardar descripción" variante="secundario" className="mt-5">
-              <AreaTexto nombre="descripcion" etiqueta="Descripción" valor={p.descripcion} />
-            </FormularioAccion>
-          ) : (
-            p.descripcion && <p className="mt-4 text-sm text-tinta">{p.descripcion}</p>
-          )}
-        </Seccion>
-        <SeccionDocumentos ficha={{ tipo: "poliza", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} />
-        <Historial eventos={historial} />
-      </div>
+      <Pestanas
+        pestanas={[
+          {
+            id: "vigencias",
+            titulo: "Vigencias",
+            cuenta: p.periodos.length,
+            contenido: (
+              <Seccion titulo="Vigencias" descripcion="Cada renovación es un período nuevo; los anteriores se conservan sin cambios.">
+                <Tabla
+                  columnas={["Período", "Vigencia", "Asegurados", "Suma asegurada", "Prima", "Estado"]}
+                  vacio="Sin vigencias."
+                  filas={p.periodos.map((x) => [
+                    <Link key="n" href={`/polizas/periodos/${x.id}`} className="font-medium text-marca-700 hover:underline dark:text-marca-400">
+                      Período {x.numero}
+                    </Link>,
+                    `${x.desde} → ${x.hasta}`,
+                    x.asegurados,
+                    <span key="s" className="tabular-nums">{formatearImporte(x.sumaAsegurada, x.moneda)}</span>,
+                    <span key="p" className="tabular-nums">
+                      {formatearImporte(x.primaTotal, x.moneda)}
+                      {x.sinCalcular > 0 && <span className="block text-xs text-tinta-tenue">{x.sinCalcular} coberturas sin calcular</span>}
+                    </span>,
+                    <Insignia key="e" estado={x.vigencia} />,
+                  ])}
+                />
+                {renovable && (
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <BotonAccion accion={prepararRenovacion} ocultos={{ id_periodo: String(ultimo.id) }} variante="primario">
+                      Preparar renovación ({ultimo.hasta} en adelante)
+                    </BotonAccion>
+                    <p className="text-xs text-tinta-tenue">Copia asegurados elegibles, coberturas, partes y tarifas para revisarlos antes de confirmar.</p>
+                  </div>
+                )}
+              </Seccion>
+            ),
+          },
+          {
+            id: "datos",
+            titulo: "Datos",
+            contenido: (
+              <Seccion titulo="Datos de la póliza">
+                <Datos filas={[["Número", p.numero], ["Aseguradora", <Link key="a" href={`/personas/${p.id_aseguradora}`} className="text-marca-700 hover:underline dark:text-marca-400">{p.aseguradora}</Link>], ["Ramo", p.ramo], ["Estado", p.estado === "activa" ? "Activa" : "Cancelada"]]} />
+                {registrar ? (
+                  <FormularioAccion accion={guardarDescripcionPoliza} ocultos={{ id: String(id) }} boton="Guardar descripción" variante="secundario" className="mt-5">
+                    <AreaTexto nombre="descripcion" etiqueta="Descripción" valor={p.descripcion} />
+                  </FormularioAccion>
+                ) : (
+                  p.descripcion && <p className="mt-4 text-sm text-tinta">{p.descripcion}</p>
+                )}
+              </Seccion>
+            ),
+          },
+          { id: "documentos", titulo: "Documentos", cuenta: documentos.length, contenido: <SeccionDocumentos ficha={{ tipo: "poliza", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} /> },
+          { id: "historial", titulo: "Historial", contenido: <Historial eventos={historial} /> },
+        ]}
+      />
     </main>
   );
 }

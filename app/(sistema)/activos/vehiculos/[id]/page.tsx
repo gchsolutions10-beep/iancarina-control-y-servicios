@@ -4,6 +4,7 @@ import { AyudaModulo } from "@/components/ayuda/ayuda-modulo";
 import { SeccionDocumentos } from "@/components/fichas/documentos";
 import { FormularioBaja, FormularioVehiculo } from "@/components/fichas/formularios-activos";
 import { Historial } from "@/components/fichas/historial";
+import { Pestanas } from "@/components/fichas/pestanas";
 import { SeccionPolizas } from "@/components/polizas/seccion-polizas";
 import { polizasDe } from "@/lib/polizas/datos";
 import { SeccionSiniestros } from "@/components/siniestros/seccion-siniestros";
@@ -67,38 +68,54 @@ export default async function FichaVehiculo({ params, searchParams }: PageProps<
           </MensajeEstado>
         </div>
       )}
-      <div className="flex flex-col gap-6">
-        <Seccion titulo="Datos del vehículo">
-          {registrar && activo ? (
-            <FormularioVehiculo v={v} modelos={modelos} colores={colores} tipos={tipos} chutos={chutos} />
-          ) : (
-            <Datos
-              filas={[
-                ["Placa", v.placa],
-                ["Marca y modelo", v.marcaModelo],
-                ["Año", v.anio],
-                ["Tipo", v.tipo_vehiculo],
-                ["Color", v.color],
-                ["TM (toneladas métricas)", v.tm ? `${formatearTasa(v.tm)} t` : null],
-                ["Clasificación de chuto", v.clasificacion_chuto],
-                ["Batea", v.tiene_batea ? "Sí" : "No"],
-                ["Fecha de adquisición", v.fecha_adquisicion],
-                ["Observaciones", v.observaciones],
-              ]}
-            />
-          )}
-        </Seccion>
-        <SeccionTitulares tipo="vehiculo" id={id} titularidades={titulares} partes={partes} puedeRegistrar={registrar} activo={activo} />
-        <SeccionDocumentos ficha={{ tipo: "vehiculo", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} />
-        {registrar && activo && (
-          <Seccion titulo="Venta o baja" descripcion="El vehículo no se borra: queda con su fecha y motivo, y se excluye de las renovaciones que empiecen después.">
-            <FormularioBaja tipo="vehiculo" id={id} />
-          </Seccion>
-        )}
-        <SeccionPolizas filas={polizas} hoy={hoyPlanta()} />
-        <SeccionSiniestros filas={siniestros} />
-        <Historial eventos={historial} />
-      </div>
+      <Pestanas
+        pestanas={[
+          {
+            id: "datos",
+            titulo: "Datos",
+            contenido: (
+              <Seccion titulo="Datos del vehículo">
+                {registrar && activo ? (
+                  <FormularioVehiculo v={v} modelos={modelos} colores={colores} tipos={tipos} chutos={chutos} />
+                ) : (
+                  <Datos
+                    filas={[
+                      ["Placa", v.placa],
+                      ["Marca y modelo", v.marcaModelo],
+                      ["Año", v.anio],
+                      ["Tipo", v.tipo_vehiculo],
+                      ["Color", v.color],
+                      ["TM (toneladas métricas)", v.tm ? `${formatearTasa(v.tm)} t` : null],
+                      ["Clasificación de chuto", v.clasificacion_chuto],
+                      ["Batea", v.tiene_batea ? "Sí" : "No"],
+                      ["Fecha de adquisición", v.fecha_adquisicion],
+                      ["Observaciones", v.observaciones],
+                    ]}
+                  />
+                )}
+              </Seccion>
+            ),
+          },
+          { id: "titulares", titulo: "Titulares", cuenta: titulares.length, contenido: <SeccionTitulares tipo="vehiculo" id={id} titularidades={titulares} partes={partes} puedeRegistrar={registrar} activo={activo} /> },
+          { id: "polizas", titulo: "Pólizas", cuenta: polizas.length, contenido: <SeccionPolizas filas={polizas} hoy={hoyPlanta()} /> },
+          { id: "siniestros", titulo: "Siniestros", cuenta: siniestros.length, contenido: <SeccionSiniestros filas={siniestros} /> },
+          { id: "documentos", titulo: "Documentos", cuenta: documentos.length, contenido: <SeccionDocumentos ficha={{ tipo: "vehiculo", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} /> },
+          ...(registrar && activo
+            ? [
+                {
+                  id: "baja",
+                  titulo: "Venta o baja",
+                  contenido: (
+                  <Seccion titulo="Venta o baja" descripcion="El vehículo no se borra: queda con su fecha y motivo, y se excluye de las renovaciones que empiecen después.">
+                    <FormularioBaja tipo="vehiculo" id={id} />
+                  </Seccion>
+                  ),
+                },
+              ]
+            : []),
+          { id: "historial", titulo: "Historial", contenido: <Historial eventos={historial} /> },
+        ]}
+      />
     </main>
   );
 }

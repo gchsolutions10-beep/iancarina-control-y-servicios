@@ -107,6 +107,8 @@ del sistema (login, usuarios, ajustes, componentes) se copió de ahí y ya no se
       (`docs/INSTALACION-SERVIDOR.md`; requisitos para TI en `docs/REQUISITOS-SERVIDOR.md`)
 - [x] Ayuda guiada: recorrido por pantalla con campos de los formularios y «Primeros pasos» en Inicio
       (`lib/ayuda/recorridos.ts`, `lib/ayuda/primeros-pasos.ts`)
+- [x] Nuevo diseño: menú lateral, búsqueda global, Inicio con cifras clave y todas las fichas en pestañas;
+      personas y empresas segmentadas en internos (por defecto) y externos (`docs/modulos/personas.md`)
 - [ ] Presupuestos (área propia con su permiso): definir con el cliente antes de construir
 
 ## Flujo de publicación

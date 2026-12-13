@@ -122,7 +122,7 @@ export async function cargarEjemplos(empresa: string, usuario: number): Promise<
   const fichas = await db.$transaction(
     async (tx) => {
       const juridica = (n: number, razon: string, funciones: string[]) =>
-        tx.partes.create({ data: { empresa, tipo: "juridica", tipo_identificacion: "J", numero_identificacion: `90${String(n).padStart(6, "0")}-0`, razon_social: razon, funciones, observaciones: NOTA, creado_por: usuario } });
+        tx.partes.create({ data: { empresa, tipo: "juridica", tipo_identificacion: "J", numero_identificacion: `90${String(n).padStart(6, "0")}-0`, razon_social: razon, funciones, segmento: funciones.length ? "externo" : "interno", observaciones: NOTA, creado_por: usuario } });
       const tomador = await juridica(1, "MARY IANCARINA, C.A. (DEMO)", []);
       const aseguradoras = [
         await juridica(2, "SEGUROS ATLÁNTICO, C.A. (DEMO)", ["Aseguradora"]),

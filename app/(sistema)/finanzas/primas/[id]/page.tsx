@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { anularPago } from "@/actions/finanzas";
 import { AyudaModulo } from "@/components/ayuda/ayuda-modulo";
 import { Historial } from "@/components/fichas/historial";
+import { Pestanas } from "@/components/fichas/pestanas";
 import { Datos, Encabezado, Insignia, Tabla } from "@/components/fichas/piezas";
 import { Seccion } from "@/components/formularios/controles";
 import { Entrada, FormularioAccion } from "@/components/formularios/formulario-accion";
@@ -52,57 +53,73 @@ export default async function Obligacion({ params, searchParams }: PageProps<"/f
         <Indicador etiqueta="Saldo" valor={formatearImporte(o.saldo, o.moneda)} />
         <Indicador etiqueta="Vence" valor={o.vencimiento} detalle={`Emitida ${o.emision}`} />
       </div>
-      <div className="flex flex-col gap-6">
-        <Seccion titulo="Origen">
-          <Datos
-            filas={[
-              ["Póliza", o.poliza ? <Link key="p" href={`/polizas/periodos/${o.poliza.id_periodo}`} className="text-marca-700 hover:underline dark:text-marca-400">{`${o.poliza.numero} · período ${o.poliza.periodo}`}</Link> : null],
-              ["Endoso", o.endoso ? `N.º ${o.endoso}` : null],
-              ["Siniestro", o.siniestro ? <Link key="s" href={`/siniestros/${o.siniestro.id}`} className="text-marca-700 hover:underline dark:text-marca-400">{o.siniestro.numero}</Link> : null],
-              ["Recibo o aviso", o.documento],
-              ["Aseguradora", <Link key="a" href={`/personas/${o.id_aseguradora}`} className="text-marca-700 hover:underline dark:text-marca-400">{o.aseguradora}</Link>],
-            ]}
-          />
-          <h3 className="mt-5 mb-2 text-sm font-medium text-tinta">Movimientos de la obligación</h3>
-          <Tabla columnas={["Fecha", "Tipo", "Monto", "Motivo", "Registró"]} vacio="" filas={o.movimientos.map((m) => [m.fecha, MOVIMIENTOS[m.tipo] ?? m.tipo, <span key="m" className="tabular-nums">{formatearImporte(m.monto)}</span>, m.motivo ?? "—", m.usuario])} />
-        </Seccion>
-        <Seccion titulo={cobro ? "Cobros" : "Pagos"} descripcion="Un pago no se borra: se anula (con permiso «Anular y ajustar») y su imputación se revierte con un registro inverso.">
-          <Tabla
-            columnas={["Fecha", "Monto", "Referencia", "Registró", "Estado", ""]}
-            vacio={cobro ? "Sin cobros." : "Sin pagos."}
-            filas={o.pagos.map((p) => [
-              p.fecha,
-              <span key="m" className="tabular-nums">{formatearImporte(p.monto, o.moneda)}</span>,
-              p.referencia ?? "—",
-              p.usuario,
-              p.anulado ? (
-                <span key="e">
-                  <Insignia estado="anulado" />
-                  <span className="block text-xs text-tinta-suave">
-                    {p.anulado.por}: {p.anulado.motivo}
-                  </span>
-                </span>
-              ) : (
-                <Insignia key="e" estado="vigente" />
-              ),
-              anular && !p.anulado ? (
-                <details key="a">
-                  <summary className="cursor-pointer text-xs text-tinta-suave">Anular</summary>
-                  <FormularioAccion accion={anularPago} boton="Anular pago" variante="secundario" ocultos={{ id: String(p.id), id_obligacion: String(id) }} className="mt-2">
-                    <Entrada nombre="motivo" etiqueta="Motivo" />
-                  </FormularioAccion>
-                </details>
-              ) : null,
-            ])}
-          />
-          {registrar && o.estadoRegistro === "vigente" && Number(o.saldo) > 0 && (
-            <div className="mt-5 border-t border-borde pt-5">
-              <FormularioPago idObligacion={id} hoy={hoyPlanta()} saldo={o.saldo} moneda={o.moneda} cobro={cobro} />
-            </div>
-          )}
-        </Seccion>
-        <Historial eventos={historial} />
-      </div>
+      <Pestanas
+        pestanas={[
+          {
+            id: "pagos",
+            titulo: cobro ? "Cobros" : "Pagos",
+            cuenta: o.pagos.length,
+            contenido: (
+              <Seccion titulo={cobro ? "Cobros" : "Pagos"} descripcion="Un pago no se borra: se anula (con permiso «Anular y ajustar») y su imputación se revierte con un registro inverso.">
+                <Tabla
+                  columnas={["Fecha", "Monto", "Referencia", "Registró", "Estado", ""]}
+                  vacio={cobro ? "Sin cobros." : "Sin pagos."}
+                  filas={o.pagos.map((p) => [
+                    p.fecha,
+                    <span key="m" className="tabular-nums">{formatearImporte(p.monto, o.moneda)}</span>,
+                    p.referencia ?? "—",
+                    p.usuario,
+                    p.anulado ? (
+                      <span key="e">
+                        <Insignia estado="anulado" />
+                        <span className="block text-xs text-tinta-suave">
+                          {p.anulado.por}: {p.anulado.motivo}
+                        </span>
+                      </span>
+                    ) : (
+                      <Insignia key="e" estado="vigente" />
+                    ),
+                    anular && !p.anulado ? (
+                      <details key="a">
+                        <summary className="cursor-pointer text-xs text-tinta-suave">Anular</summary>
+                        <FormularioAccion accion={anularPago} boton="Anular pago" variante="secundario" ocultos={{ id: String(p.id), id_obligacion: String(id) }} className="mt-2">
+                          <Entrada nombre="motivo" etiqueta="Motivo" />
+                        </FormularioAccion>
+                      </details>
+                    ) : null,
+                  ])}
+                />
+                {registrar && o.estadoRegistro === "vigente" && Number(o.saldo) > 0 && (
+                  <div className="mt-5 border-t border-borde pt-5">
+                    <FormularioPago idObligacion={id} hoy={hoyPlanta()} saldo={o.saldo} moneda={o.moneda} cobro={cobro} />
+                  </div>
+                )}
+              </Seccion>
+            ),
+          },
+          {
+            id: "origen",
+            titulo: "Origen y movimientos",
+            cuenta: o.movimientos.length,
+            contenido: (
+              <Seccion titulo="Origen">
+                <Datos
+                  filas={[
+                    ["Póliza", o.poliza ? <Link key="p" href={`/polizas/periodos/${o.poliza.id_periodo}`} className="text-marca-700 hover:underline dark:text-marca-400">{`${o.poliza.numero} · período ${o.poliza.periodo}`}</Link> : null],
+                    ["Endoso", o.endoso ? `N.º ${o.endoso}` : null],
+                    ["Siniestro", o.siniestro ? <Link key="s" href={`/siniestros/${o.siniestro.id}`} className="text-marca-700 hover:underline dark:text-marca-400">{o.siniestro.numero}</Link> : null],
+                    ["Recibo o aviso", o.documento],
+                    ["Aseguradora", <Link key="a" href={`/personas/${o.id_aseguradora}`} className="text-marca-700 hover:underline dark:text-marca-400">{o.aseguradora}</Link>],
+                  ]}
+                />
+                <h3 className="mt-5 mb-2 text-sm font-medium text-tinta">Movimientos de la obligación</h3>
+                <Tabla columnas={["Fecha", "Tipo", "Monto", "Motivo", "Registró"]} vacio="" filas={o.movimientos.map((m) => [m.fecha, MOVIMIENTOS[m.tipo] ?? m.tipo, <span key="m" className="tabular-nums">{formatearImporte(m.monto)}</span>, m.motivo ?? "—", m.usuario])} />
+              </Seccion>
+            ),
+          },
+          { id: "historial", titulo: "Historial", contenido: <Historial eventos={historial} /> },
+        ]}
+      />
     </main>
   );
 }

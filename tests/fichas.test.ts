@@ -19,6 +19,14 @@ test("persona natural exige nombres y apellidos; jurídica exige razón social y
   assert.ok(!parteSchema.safeParse({ ...base, tipo: "natural", correo: "no-es-correo" }).success);
 });
 
+test("segmento: interno por defecto, externo si se elige, nada más", () => {
+  const sin = parteSchema.safeParse({ ...base, tipo: "natural" });
+  assert.ok(sin.success && sin.data.segmento === "interno");
+  const ext = parteSchema.safeParse({ ...base, tipo: "natural", segmento: "externo" });
+  assert.ok(ext.success && ext.data.segmento === "externo");
+  assert.ok(!parteSchema.safeParse({ ...base, tipo: "natural", segmento: "socio" }).success);
+});
+
 test("la identificación se normaliza igual que en la base (sin puntos ni guiones)", () => {
   assert.equal(normalizarCodigo("V-12.345.678"), "V12345678");
   assert.equal(normalizarCodigo("ab 12-c"), "AB12C");

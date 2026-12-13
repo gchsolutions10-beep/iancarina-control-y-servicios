@@ -15,6 +15,16 @@ Una ficha por persona natural o jurídica **dentro de cada empresa** (tabla `cys
   interesan como asegurados, y eso se indica en cada póliza (Etapa 3).
 - Todo cambio queda en la bitácora y se ve en el «Historial» de la ficha.
 
+## Internos y externos (migración 009)
+
+- Cada ficha tiene `segmento`: **interno** (socios, trabajadores y empresas del grupo) o **externo**
+  (aseguradoras, corredores, talleres, transportistas y otros terceros). Por defecto, interno.
+- La lista de Personas abre en **Internos** (lo que más se consulta), con «Externos» y «Todos» al lado y el
+  conteo de cada uno con los mismos filtros: si lo buscado está en el otro grupo, el número lo dice.
+- Al crear la columna, las fichas con alguna función (aseguradora, corredor, taller, transportista,
+  proveedor) quedaron como externas y el resto como internas. Se cambia en la ficha (queda en el historial).
+- Es solo una clasificación para buscar: no cambia cálculos, pólizas ni permisos.
+
 ## Personas duplicadas (`/personas/duplicados`, Etapa 2b)
 
 Permiso «Anular y ajustar» en la empresa (el administrador lo tiene siempre).
