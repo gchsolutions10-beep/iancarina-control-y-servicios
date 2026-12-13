@@ -43,6 +43,8 @@ export async function guardarParte(_previo: EstadoAccion, fd: FormData): Promise
   });
   if (!entrada.success) return { error: "Revisa los campos marcados.", errores: erroresDeZod(entrada.error) };
   const datos = { ...entrada.data };
+  // Aseguradora, corredor, taller… son funciones de terceros: una ficha interna no las lleva.
+  if (datos.segmento === "interno") datos.funciones = [];
   // Sin permiso de datos personales, al modificar se conservan los que ya había (no los ve).
   if (anterior && !verSensibles) {
     for (const c of CAMPOS_SENSIBLES) (datos as Record<string, unknown>)[c] = anterior[c];

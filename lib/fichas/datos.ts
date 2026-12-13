@@ -133,7 +133,7 @@ export async function listarVehiculos(f: FiltroActivos) {
   const q = f.q.trim();
   const where: Prisma.vehiculosWhereInput = {
     empresa: { in: f.empresas },
-    ...(f.estado ? { estado: f.estado } : {}),
+    ...(f.estado && f.estado !== "todos" ? { estado: f.estado } : {}),
     ...(q
       ? {
           OR: [
@@ -187,7 +187,7 @@ export async function listarPropiedades(f: FiltroActivos) {
   const q = f.q.trim();
   const where: Prisma.propiedadesWhereInput = {
     empresa: { in: f.empresas },
-    ...(f.estado ? { estado: f.estado } : {}),
+    ...(f.estado && f.estado !== "todos" ? { estado: f.estado } : {}),
     ...(q ? { OR: [{ nombre: { contains: q, mode: "insensitive" } }, { direccion: { contains: q, mode: "insensitive" } }] } : {}),
   };
   const [total, filas] = await Promise.all([

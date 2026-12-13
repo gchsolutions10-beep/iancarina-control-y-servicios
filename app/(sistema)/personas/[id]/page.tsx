@@ -119,7 +119,7 @@ export default async function FichaParte({ params, searchParams }: PageProps<"/p
                     filas={[
                       ["Identificación", `${p.tipo_identificacion}-${p.numero_identificacion}`],
                 ["Segmento", p.segmento === "externo" ? "Externo" : "Interno"],
-                      ...(natural ? ([["Fecha de nacimiento", p.fecha_nacimiento]] as [string, string | null][]) : ([["Funciones", p.funciones.join(", ")]] as [string, string][])),
+                      ...(natural ? ([["Fecha de nacimiento", p.fecha_nacimiento]] as [string, string | null][]) : p.segmento === "externo" ? ([["Funciones", p.funciones.join(", ")]] as [string, string][]) : []),
                       ["Teléfono", p.telefono],
                       ["Correo", p.correo],
                       ["Dirección", p.direccion],

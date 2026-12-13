@@ -136,7 +136,7 @@ export const RECORRIDOS: Recorrido[] = [
       { ancla: c("numero_identificacion"), titulo: "Número", texto: "Con o sin puntos y guiones: el sistema los quita. No deja repetir el mismo número en la empresa." },
       { ancla: c("nombres"), titulo: "Nombres y apellidos", texto: "Tal como aparecen en la cédula. Se guardan en mayúsculas." },
       { ancla: c("razon_social"), titulo: "Razón social", texto: "El nombre legal de la empresa, como aparece en el RIF." },
-      { ancla: c("funciones"), titulo: "Funciones", texto: "Marque «Aseguradora» si es una compañía de seguros: solo así aparecerá al crear pólizas. Igual con corredor, taller o transportista." },
+      { ancla: c("funciones"), titulo: "Funciones", texto: "Solo para externos (aparecen al elegir «Externo»). Marque «Aseguradora» si es una compañía de seguros: solo así aparecerá al crear pólizas. Igual con corredor, taller o transportista." },
       { ancla: c("telefono"), titulo: "Contacto", texto: "Teléfono, correo y dirección son opcionales; ayudan a ubicarla." },
       { ancla: c("es_distinta"), titulo: "Nombres parecidos", texto: "Si al guardar el sistema avisa que hay alguien con un nombre parecido y usted sabe que es otra persona, marque esta casilla y guarde de nuevo." },
       guardar("Al guardar se abre la ficha, donde podrá subir la cédula u otros documentos."),

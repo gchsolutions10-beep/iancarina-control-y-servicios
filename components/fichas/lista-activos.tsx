@@ -25,7 +25,7 @@ type Props = {
 /** Listado filtrable de activos (vehículos o propiedades). */
 export function ListaActivos({ base, titulo, total, ayuda, nuevo, f, estados, buscar, columnas, filas }: Props) {
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         titulo={titulo}
         subtitulo={`${total} registros`}
@@ -40,7 +40,8 @@ export function ListaActivos({ base, titulo, total, ayuda, nuevo, f, estados, bu
       />
       <FormularioFiltros accion={base} etiqueta={`Filtrar ${titulo.toLowerCase()}`}>
         <TextoFiltro nombre="q" etiqueta="Buscar" valor={f.q} placeholder={buscar} />
-        <SelectFiltro nombre="estado" etiqueta="Estado" valor={f.estado} opciones={estados} />
+        {/* Sin estado elegido se ven los activos (el primero de la lista); «Todos» quita el filtro. */}
+        <SelectFiltro nombre="estado" etiqueta="Estado" valor={f.estado || estados[0]?.valor} opciones={[...estados, { valor: "todos", etiqueta: "Todos" }]} todos={false} />
         {f.opcionesEmpresa.length > 1 && <SelectFiltro nombre="empresa" etiqueta="Empresa" valor={f.empresa} opciones={f.opcionesEmpresa} todos="Todas" />}
       </FormularioFiltros>
       <div className="mt-5">

@@ -7,14 +7,15 @@ export function SelectFiltro({ nombre, etiqueta, valor, opciones, todos = "Todos
   etiqueta: string;
   valor: string | number | null;
   opciones: { valor: string; etiqueta?: string; n?: number }[];
-  todos?: string;
+  /** Texto de la opción sin filtro; `false` la quita (cuando la lista trae su propio «Todos»). */
+  todos?: string | false;
   className?: string;
 }) {
   return (
     <label className={cn("flex min-w-0 flex-col gap-1", className)}>
       <span className="text-xs font-medium text-tinta-suave">{etiqueta}</span>
       <select name={nombre} defaultValue={valor ?? ""} className={claseControl}>
-        <option value="">{todos}</option>
+        {todos !== false && <option value="">{todos}</option>}
         {opciones.map((o) => (
           <option key={o.valor} value={o.valor}>
             {o.etiqueta ?? o.valor}
