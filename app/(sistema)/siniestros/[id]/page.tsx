@@ -5,6 +5,7 @@ import { CircleCheck, CircleDashed, Clock, Lock } from "lucide-react";
 import { AyudaModulo } from "@/components/ayuda/ayuda-modulo";
 import { SeccionDocumentos } from "@/components/fichas/documentos";
 import { Historial } from "@/components/fichas/historial";
+import { Pestanas } from "@/components/fichas/pestanas";
 import { Datos, Encabezado, Insignia, Tabla } from "@/components/fichas/piezas";
 import { AvisoBloqueo, Seccion } from "@/components/formularios/controles";
 import { Indicador } from "@/components/polizas/piezas";
@@ -127,224 +128,258 @@ export default async function FichaSiniestro({ params, searchParams }: PageProps
         <Indicador etiqueta="Saldo por cobrar" valor={formatearImporte(s.cobro?.saldo ?? null, s.cobro ? m : undefined)} />
       </div>
 
-      <div className="flex flex-col gap-6">
-        <Seccion titulo={`Etapas · ${s.flujo}`} descripcion="Cada etapa con sus fechas. Los documentos requeridos se marcan al subirlos con ese tipo.">
-          <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-            {s.etapasFlujo.map((e) => {
-              const registro = [...s.etapas].reverse().find((x) => x.id_etapa === e.id);
-              const enCurso = actual?.id_etapa === e.id;
-              const hecha = etapaHecha(e.id);
-              return (
-                <li key={e.id} className={cn("rounded-lg border px-3 py-2.5 text-sm", enCurso ? "border-marca-600 ring-2 ring-marca-600/15" : "border-borde")}>
-                  <p className="flex items-center gap-1.5 font-medium text-tinta">
-                    {hecha ? <CircleCheck className="size-4 text-exito" aria-hidden /> : enCurso ? <Clock className="size-4 text-aviso" aria-hidden /> : <CircleDashed className="size-4 text-tinta-tenue" aria-hidden />}
-                    {e.orden}. {e.nombre}
-                  </p>
-                  <p className="mt-0.5 text-xs text-tinta-suave">{registro ? `${registro.inicio} → ${registro.fin ?? "en curso"}` : "Pendiente"}</p>
-                  {e.documentos.length > 0 && (
-                    <ul className="mt-1.5 flex flex-col gap-0.5 text-xs">
-                      {e.documentos.map((d) => {
-                        const tiene = s.tiposDocumento.some((t) => t.toLowerCase() === d.toLowerCase());
-                        return (
-                          <li key={d} className={tiene ? "text-exito" : "text-tinta-tenue"}>
-                            {tiene ? "✓" : "○"} {d}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          {registrar && abierto && (actual || s.etapas.length === 0) && (
-            <div className="mt-5 border-t border-borde pt-5">
-              <FormularioEtapa idSiniestro={id} hoy={hoy} faltan={faltan} />
-            </div>
-          )}
-          {abierto && !actual && s.etapas.length > 0 && <p className="mt-4 text-sm text-tinta-suave">Flujo completo. Cuando el reembolso esté reconocido, cierra el expediente.</p>}
-        </Seccion>
-
-        {s.transporte ? (
-          <Seccion titulo="Transporte contratado" descripcion="La mercancía viajaba con un transportista externo: no la cubre la póliza de los vehículos propios salvo que se vincule explícitamente (R15).">
-            <Datos
-              filas={[
-                ["Transportista", <Link key="t" href={`/personas/${s.transporte.id_transportista}`} className="text-marca-700 hover:underline dark:text-marca-400">{s.transporte.transportista}</Link>],
-                ["Placa", `${s.transporte.placa ?? "—"}${s.transporte.propio ? " (vehículo propio)" : ""}`],
-                ["Guía", s.transporte.guia],
-                ["Mercancía", s.transporte.mercancia],
-                ["Valor de la mercancía", formatearImporte(s.transporte.valor, s.transporte.valor ? m : undefined)],
-                ["Pérdida estimada", formatearImporte(s.transporte.perdida, s.transporte.perdida ? m : undefined)],
-              ]}
-            />
-          </Seccion>
-        ) : (
-          <Seccion titulo="Afectados y póliza" descripcion="Quién o qué resultó afectado y, si corresponde, la póliza y cobertura que responde. El vínculo con la póliza siempre es explícito.">
-            <Tabla
-              columnas={["Afectado", "Daños", "Póliza que responde", ""]}
-              vacio="Sin afectados."
-              filas={s.afectados.map((a, i) => [
-                a.tipo && a.id_sujeto ? (
-                  <Link key="a" href={`${RUTAS[a.tipo]}/${a.id_sujeto}`} className="text-marca-700 hover:underline dark:text-marca-400">
-                    {a.nombre}
-                  </Link>
-                ) : (
-                  a.nombre
-                ),
-                a.danos ?? "—",
-                a.poliza ? (
-                  <Link key="p" href={`/polizas/periodos/${a.poliza.id_periodo}`} className="text-marca-700 hover:underline dark:text-marca-400">
-                    {`Póliza ${a.poliza.numero} · período ${a.poliza.periodo}${a.cobertura ? ` · ${a.cobertura}` : ""}`}
-                  </Link>
-                ) : (
-                  <span key="p" className="text-tinta-suave">Sin vincular</span>
-                ),
-                registrar && abierto && !a.poliza ? (
-                  opcionesPorAfectado[i]?.length ? (
-                    <details key="v">
-                      <summary className="cursor-pointer text-xs text-marca-700 dark:text-marca-400">Vincular póliza</summary>
-                      <div className="mt-2 min-w-72">
-                        <FormularioCobertura idSiniestro={id} idAfectado={a.id} opciones={opcionesPorAfectado[i]} />
+      <Pestanas
+        pestanas={[
+          {
+            id: "etapas",
+            titulo: "Etapas",
+            cuenta: s.etapas.length,
+            contenido: (
+              <Seccion titulo={`Etapas · ${s.flujo}`} descripcion="Cada etapa con sus fechas. Los documentos requeridos se marcan al subirlos con ese tipo.">
+                <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                  {s.etapasFlujo.map((e) => {
+                    const registro = [...s.etapas].reverse().find((x) => x.id_etapa === e.id);
+                    const enCurso = actual?.id_etapa === e.id;
+                    const hecha = etapaHecha(e.id);
+                    return (
+                      <li key={e.id} className={cn("rounded-lg border px-3 py-2.5 text-sm", enCurso ? "border-marca-600 ring-2 ring-marca-600/15" : "border-borde")}>
+                        <p className="flex items-center gap-1.5 font-medium text-tinta">
+                          {hecha ? <CircleCheck className="size-4 text-exito" aria-hidden /> : enCurso ? <Clock className="size-4 text-aviso" aria-hidden /> : <CircleDashed className="size-4 text-tinta-tenue" aria-hidden />}
+                          {e.orden}. {e.nombre}
+                        </p>
+                        <p className="mt-0.5 text-xs text-tinta-suave">{registro ? `${registro.inicio} → ${registro.fin ?? "en curso"}` : "Pendiente"}</p>
+                        {e.documentos.length > 0 && (
+                          <ul className="mt-1.5 flex flex-col gap-0.5 text-xs">
+                            {e.documentos.map((d) => {
+                              const tiene = s.tiposDocumento.some((t) => t.toLowerCase() === d.toLowerCase());
+                              return (
+                                <li key={d} className={tiene ? "text-exito" : "text-tinta-tenue"}>
+                                  {tiene ? "✓" : "○"} {d}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                {registrar && abierto && (actual || s.etapas.length === 0) && (
+                  <div className="mt-5 border-t border-borde pt-5">
+                    <FormularioEtapa idSiniestro={id} hoy={hoy} faltan={faltan} />
+                  </div>
+                )}
+                {abierto && !actual && s.etapas.length > 0 && <p className="mt-4 text-sm text-tinta-suave">Flujo completo. Cuando el reembolso esté reconocido, cierra el expediente.</p>}
+              </Seccion>
+            ),
+          },
+          {
+            id: "afectados",
+            titulo: s.transporte ? "Transporte" : "Afectados y póliza",
+            cuenta: s.transporte ? undefined : s.afectados.length,
+            contenido: (
+              <>
+              {s.transporte ? (
+                <Seccion titulo="Transporte contratado" descripcion="La mercancía viajaba con un transportista externo: no la cubre la póliza de los vehículos propios salvo que se vincule explícitamente (R15).">
+                  <Datos
+                    filas={[
+                      ["Transportista", <Link key="t" href={`/personas/${s.transporte.id_transportista}`} className="text-marca-700 hover:underline dark:text-marca-400">{s.transporte.transportista}</Link>],
+                      ["Placa", `${s.transporte.placa ?? "—"}${s.transporte.propio ? " (vehículo propio)" : ""}`],
+                      ["Guía", s.transporte.guia],
+                      ["Mercancía", s.transporte.mercancia],
+                      ["Valor de la mercancía", formatearImporte(s.transporte.valor, s.transporte.valor ? m : undefined)],
+                      ["Pérdida estimada", formatearImporte(s.transporte.perdida, s.transporte.perdida ? m : undefined)],
+                    ]}
+                  />
+                </Seccion>
+              ) : (
+                <Seccion titulo="Afectados y póliza" descripcion="Quién o qué resultó afectado y, si corresponde, la póliza y cobertura que responde. El vínculo con la póliza siempre es explícito.">
+                  <Tabla
+                    columnas={["Afectado", "Daños", "Póliza que responde", ""]}
+                    vacio="Sin afectados."
+                    filas={s.afectados.map((a, i) => [
+                      a.tipo && a.id_sujeto ? (
+                        <Link key="a" href={`${RUTAS[a.tipo]}/${a.id_sujeto}`} className="text-marca-700 hover:underline dark:text-marca-400">
+                          {a.nombre}
+                        </Link>
+                      ) : (
+                        a.nombre
+                      ),
+                      a.danos ?? "—",
+                      a.poliza ? (
+                        <Link key="p" href={`/polizas/periodos/${a.poliza.id_periodo}`} className="text-marca-700 hover:underline dark:text-marca-400">
+                          {`Póliza ${a.poliza.numero} · período ${a.poliza.periodo}${a.cobertura ? ` · ${a.cobertura}` : ""}`}
+                        </Link>
+                      ) : (
+                        <span key="p" className="text-tinta-suave">Sin vincular</span>
+                      ),
+                      registrar && abierto && !a.poliza ? (
+                        opcionesPorAfectado[i]?.length ? (
+                          <details key="v">
+                            <summary className="cursor-pointer text-xs text-marca-700 dark:text-marca-400">Vincular póliza</summary>
+                            <div className="mt-2 min-w-72">
+                              <FormularioCobertura idSiniestro={id} idAfectado={a.id} opciones={opcionesPorAfectado[i]} />
+                            </div>
+                          </details>
+                        ) : (
+                          <span key="v" className="text-xs text-tinta-tenue">Ninguna póliza confirmada lo cubría el {s.fecha_evento}</span>
+                        )
+                      ) : null,
+                    ])}
+                  />
+                  {registrar && abierto && sujetoFicha && sujetos.length > 0 && (
+                    <details className="mt-4 rounded-lg border border-borde p-4">
+                      <summary className="cursor-pointer text-sm font-medium text-tinta">Agregar otro afectado</summary>
+                      <div className="mt-4">
+                        <FormularioAfectado idSiniestro={id} sujeto={sujetoFicha} sujetos={sujetos} />
                       </div>
                     </details>
-                  ) : (
-                    <span key="v" className="text-xs text-tinta-tenue">Ninguna póliza confirmada lo cubría el {s.fecha_evento}</span>
-                  )
-                ) : null,
-              ])}
-            />
-            {registrar && abierto && sujetoFicha && sujetos.length > 0 && (
-              <details className="mt-4 rounded-lg border border-borde p-4">
-                <summary className="cursor-pointer text-sm font-medium text-tinta">Agregar otro afectado</summary>
-                <div className="mt-4">
-                  <FormularioAfectado idSiniestro={id} sujeto={sujetoFicha} sujetos={sujetos} />
-                </div>
-              </details>
-            )}
-          </Seccion>
-        )}
-
-        {limites.length > 0 && s.poliza && (
-          <Seccion titulo="Límites de la póliza" descripcion={`Consumo de los límites del período (póliza ${s.poliza.numero}) por todos sus expedientes no anulados. Se avisa al acercarse y se bloquea al superarlo.`}>
-            <Tabla
-              columnas={["Límite", "Monto", "Consumido", "Disponible", "Uso"]}
-              vacio=""
-              filas={limites.map((l) => [
-                <span key="l">
-                  {l.descripcion ?? (l.tipo === "agregado_anual" ? "Agregado anual" : "Por bien")}
-                  <span className="block text-xs text-tinta-tenue">
-                    {l.tipo === "agregado_anual" ? "Agregado anual" : "Por bien (el más usado)"} · consume {l.consume}
-                    {l.cobertura ? ` · ${l.cobertura}` : ""}
-                  </span>
-                </span>,
-                <span key="m" className="tabular-nums">{formatearImporte(l.monto, l.moneda)}</span>,
-                <span key="c" className="tabular-nums">{formatearImporte(l.consumido)}</span>,
-                <span key="d" className="tabular-nums">{formatearImporte(l.disponible)}</span>,
-                <Insignia key="e" estado={`lim_${l.estado}`} />,
-              ])}
-            />
-          </Seccion>
-        )}
-
-        <Seccion titulo="Importes" descripcion="Presupuestado, autorizado y reconocido. Vale el último de cada tipo; los anteriores quedan como historial y nunca se editan.">
-          <Tabla
-            columnas={["Fecha", "Tipo", "Monto", "Referencia", "Motivo", "Registró"]}
-            vacio="Sin importes."
-            filas={s.importes.map((i) => [
-              i.fecha,
-              TIPOS_IMPORTE[i.tipo],
-              <span key="m" className="tabular-nums">{formatearImporte(i.monto, m)}</span>,
-              i.referencia ?? "—",
-              i.motivo ?? "—",
-              i.usuario,
-            ])}
-          />
-          {registrar && (
-            <div className="mt-5 border-t border-borde pt-5">
-              <FormularioImporte idSiniestro={id} hoy={hoy} moneda={m} />
-            </div>
-          )}
-        </Seccion>
-
-        <Seccion titulo="Cuenta por cobrar del reembolso" descripcion="Reconocido no es cobrado: el saldo baja solo con los cobros registrados en Finanzas.">
-          <Tabla
-            columnas={["Contraparte", "Vence", "Monto", "Cobrado", "Saldo", ""]}
-            vacio={s.vigentes.reconocido ? "Todavía no se creó la cuenta por cobrar." : "Sin monto reconocido todavía."}
-            filas={obligaciones.map((o) => [
-              o.contraparte,
-              o.vencimiento,
-              <span key="m" className="tabular-nums">{formatearImporte(o.monto, m)}</span>,
-              <span key="i" className="tabular-nums">{formatearImporte(o.imputado)}</span>,
-              <span key="s" className="tabular-nums font-medium">{formatearImporte(o.saldo)}</span>,
-              <Link key="l" href={`/finanzas/primas/${o.id}`} className="text-marca-700 hover:underline dark:text-marca-400">
-                Ver y cobrar
-              </Link>,
-            ])}
-          />
-          {registrar && Number(pendienteDeCuenta) > 0 && (
-            <div className="mt-5 border-t border-borde pt-5">
-              <p className="mb-3 text-sm text-tinta-suave">Reconocido sin cuenta por cobrar: {formatearImporte(pendienteDeCuenta, m)}.</p>
-              <FormularioCobro
-                idSiniestro={id}
-                contrapartes={contrapartes
-                  .sort((a, b) => Number(b.funciones.includes("Aseguradora")) - Number(a.funciones.includes("Aseguradora")))
-                  .map((p) => ({ valor: String(p.id), etiqueta: `${p.razon_social}${p.funciones.length ? ` (${p.funciones.join(", ")})` : ""}` }))}
-                contraparte={s.poliza ? String(s.poliza.id_aseguradora) : null}
-                monto={pendienteDeCuenta}
-                hoy={hoy}
-                moneda={m}
-              />
-            </div>
-          )}
-        </Seccion>
-
-        <Seccion titulo="Actuaciones" descripcion="Llamadas, visitas, correos y gestiones. Mantienen el expediente «con movimiento».">
-          {s.actuaciones.length === 0 ? (
-            <p className="text-sm text-tinta-suave">Sin actuaciones.</p>
-          ) : (
-            <ol className="flex flex-col gap-3 border-l border-borde pl-4">
-              {s.actuaciones.map((a) => (
-                <li key={a.id} className="text-sm">
-                  <p className="text-xs text-tinta-tenue">
-                    {a.fecha} · {a.usuario}
-                  </p>
-                  <p className="mt-0.5 break-words whitespace-pre-line text-tinta">{a.descripcion}</p>
-                </li>
-              ))}
-            </ol>
-          )}
-          {registrar && (
-            <div className="mt-5 border-t border-borde pt-5">
-              <FormularioActuacion idSiniestro={id} hoy={hoy} />
-            </div>
-          )}
-        </Seccion>
-
-        <SeccionDocumentos ficha={{ tipo: "siniestro", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} />
-
-        <Seccion titulo="Datos del siniestro">
-          {registrar ? (
-            <FormularioDatosSiniestro s={{ id, numero_aseguradora: s.numero_aseguradora, lugar: s.lugar, descripcion: s.descripcion, tipo_perdida: s.tipo_perdida, fecha_notificacion: s.fecha_notificacion }} />
-          ) : (
-            <Datos filas={[["Lugar", s.lugar], ["Pérdida", s.tipo_perdida], ["Qué ocurrió", s.descripcion]]} />
-          )}
-        </Seccion>
-
-        {registrar && (
-          <Seccion titulo={abierto ? "Cerrar expediente" : "Reabrir o anular"} descripcion="Cerrar el expediente no cierra la cuenta por cobrar: sigue en Finanzas hasta cobrarse.">
-            {abierto ? <FormularioCierre idSiniestro={id} hoy={hoy} /> : <FormularioMotivo idSiniestro={id} accion="reabrir" />}
-            {tienePermiso(usuario, "movimientos.anular", s.empresa) && (
-              <details className="mt-5 rounded-lg border border-borde p-4">
-                <summary className="cursor-pointer text-sm font-medium text-tinta">Anular (registrado por error)</summary>
-                <div className="mt-4">
-                  <FormularioMotivo idSiniestro={id} accion="anular" />
-                </div>
-              </details>
-            )}
-          </Seccion>
-        )}
-        <Historial eventos={historial} />
-      </div>
+                  )}
+                </Seccion>
+              )}
+              {limites.length > 0 && s.poliza && (
+                <Seccion titulo="Límites de la póliza" descripcion={`Consumo de los límites del período (póliza ${s.poliza.numero}) por todos sus expedientes no anulados. Se avisa al acercarse y se bloquea al superarlo.`}>
+                  <Tabla
+                    columnas={["Límite", "Monto", "Consumido", "Disponible", "Uso"]}
+                    vacio=""
+                    filas={limites.map((l) => [
+                      <span key="l">
+                        {l.descripcion ?? (l.tipo === "agregado_anual" ? "Agregado anual" : "Por bien")}
+                        <span className="block text-xs text-tinta-tenue">
+                          {l.tipo === "agregado_anual" ? "Agregado anual" : "Por bien (el más usado)"} · consume {l.consume}
+                          {l.cobertura ? ` · ${l.cobertura}` : ""}
+                        </span>
+                      </span>,
+                      <span key="m" className="tabular-nums">{formatearImporte(l.monto, l.moneda)}</span>,
+                      <span key="c" className="tabular-nums">{formatearImporte(l.consumido)}</span>,
+                      <span key="d" className="tabular-nums">{formatearImporte(l.disponible)}</span>,
+                      <Insignia key="e" estado={`lim_${l.estado}`} />,
+                    ])}
+                  />
+                </Seccion>
+              )}
+              </>
+            ),
+          },
+          {
+            id: "importes",
+            titulo: "Importes y cobro",
+            cuenta: s.importes.length,
+            contenido: (
+              <>
+              <Seccion titulo="Importes" descripcion="Presupuestado, autorizado y reconocido. Vale el último de cada tipo; los anteriores quedan como historial y nunca se editan.">
+                <Tabla
+                  columnas={["Fecha", "Tipo", "Monto", "Referencia", "Motivo", "Registró"]}
+                  vacio="Sin importes."
+                  filas={s.importes.map((i) => [
+                    i.fecha,
+                    TIPOS_IMPORTE[i.tipo],
+                    <span key="m" className="tabular-nums">{formatearImporte(i.monto, m)}</span>,
+                    i.referencia ?? "—",
+                    i.motivo ?? "—",
+                    i.usuario,
+                  ])}
+                />
+                {registrar && (
+                  <div className="mt-5 border-t border-borde pt-5">
+                    <FormularioImporte idSiniestro={id} hoy={hoy} moneda={m} />
+                  </div>
+                )}
+              </Seccion>
+              <Seccion titulo="Cuenta por cobrar del reembolso" descripcion="Reconocido no es cobrado: el saldo baja solo con los cobros registrados en Finanzas.">
+                <Tabla
+                  columnas={["Contraparte", "Vence", "Monto", "Cobrado", "Saldo", ""]}
+                  vacio={s.vigentes.reconocido ? "Todavía no se creó la cuenta por cobrar." : "Sin monto reconocido todavía."}
+                  filas={obligaciones.map((o) => [
+                    o.contraparte,
+                    o.vencimiento,
+                    <span key="m" className="tabular-nums">{formatearImporte(o.monto, m)}</span>,
+                    <span key="i" className="tabular-nums">{formatearImporte(o.imputado)}</span>,
+                    <span key="s" className="tabular-nums font-medium">{formatearImporte(o.saldo)}</span>,
+                    <Link key="l" href={`/finanzas/primas/${o.id}`} className="text-marca-700 hover:underline dark:text-marca-400">
+                      Ver y cobrar
+                    </Link>,
+                  ])}
+                />
+                {registrar && Number(pendienteDeCuenta) > 0 && (
+                  <div className="mt-5 border-t border-borde pt-5">
+                    <p className="mb-3 text-sm text-tinta-suave">Reconocido sin cuenta por cobrar: {formatearImporte(pendienteDeCuenta, m)}.</p>
+                    <FormularioCobro
+                      idSiniestro={id}
+                      contrapartes={contrapartes
+                        .sort((a, b) => Number(b.funciones.includes("Aseguradora")) - Number(a.funciones.includes("Aseguradora")))
+                        .map((p) => ({ valor: String(p.id), etiqueta: `${p.razon_social}${p.funciones.length ? ` (${p.funciones.join(", ")})` : ""}` }))}
+                      contraparte={s.poliza ? String(s.poliza.id_aseguradora) : null}
+                      monto={pendienteDeCuenta}
+                      hoy={hoy}
+                      moneda={m}
+                    />
+                  </div>
+                )}
+              </Seccion>
+              </>
+            ),
+          },
+          {
+            id: "actuaciones",
+            titulo: "Actuaciones",
+            cuenta: s.actuaciones.length,
+            contenido: (
+              <Seccion titulo="Actuaciones" descripcion="Llamadas, visitas, correos y gestiones. Mantienen el expediente «con movimiento».">
+                {s.actuaciones.length === 0 ? (
+                  <p className="text-sm text-tinta-suave">Sin actuaciones.</p>
+                ) : (
+                  <ol className="flex flex-col gap-3 border-l border-borde pl-4">
+                    {s.actuaciones.map((a) => (
+                      <li key={a.id} className="text-sm">
+                        <p className="text-xs text-tinta-tenue">
+                          {a.fecha} · {a.usuario}
+                        </p>
+                        <p className="mt-0.5 break-words whitespace-pre-line text-tinta">{a.descripcion}</p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {registrar && (
+                  <div className="mt-5 border-t border-borde pt-5">
+                    <FormularioActuacion idSiniestro={id} hoy={hoy} />
+                  </div>
+                )}
+              </Seccion>
+            ),
+          },
+          { id: "documentos", titulo: "Documentos", cuenta: documentos.length, contenido: <SeccionDocumentos ficha={{ tipo: "siniestro", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} /> },
+          {
+            id: "datos",
+            titulo: "Datos",
+            contenido: (
+              <>
+              <Seccion titulo="Datos del siniestro">
+                {registrar ? (
+                  <FormularioDatosSiniestro s={{ id, numero_aseguradora: s.numero_aseguradora, lugar: s.lugar, descripcion: s.descripcion, tipo_perdida: s.tipo_perdida, fecha_notificacion: s.fecha_notificacion }} />
+                ) : (
+                  <Datos filas={[["Lugar", s.lugar], ["Pérdida", s.tipo_perdida], ["Qué ocurrió", s.descripcion]]} />
+                )}
+              </Seccion>
+              {registrar && (
+                <Seccion titulo={abierto ? "Cerrar expediente" : "Reabrir o anular"} descripcion="Cerrar el expediente no cierra la cuenta por cobrar: sigue en Finanzas hasta cobrarse.">
+                  {abierto ? <FormularioCierre idSiniestro={id} hoy={hoy} /> : <FormularioMotivo idSiniestro={id} accion="reabrir" />}
+                  {tienePermiso(usuario, "movimientos.anular", s.empresa) && (
+                    <details className="mt-5 rounded-lg border border-borde p-4">
+                      <summary className="cursor-pointer text-sm font-medium text-tinta">Anular (registrado por error)</summary>
+                      <div className="mt-4">
+                        <FormularioMotivo idSiniestro={id} accion="anular" />
+                      </div>
+                    </details>
+                  )}
+                </Seccion>
+              )}
+              </>
+            ),
+          },
+          { id: "historial", titulo: "Historial", contenido: <Historial eventos={historial} /> },
+        ]}
+      />
     </main>
   );
 }

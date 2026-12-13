@@ -38,7 +38,7 @@ export default async function Fusionar({ searchParams }: PageProps<"/personas/fu
   // 1) Elegir la otra ficha
   if (!destino) {
     const q = typeof sp.q === "string" ? sp.q : "";
-    const { filas } = q ? await listarPartes({ empresas: [base.empresa], q, tipo: base.tipo as "natural" | "juridica", pagina: 1 }) : { filas: [] };
+    const { filas } = q ? await listarPartes({ empresas: [base.empresa], q, tipo: base.tipo as "natural" | "juridica", segmento: "", pagina: 1 }) : { filas: [] };
     return (
       <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <Encabezado volver={{ href: `/personas/${origen}`, etiqueta: base.nombre }} titulo="Fusionar con otra ficha" subtitulo={`Busque la otra ficha de «${base.nombre}» (${base.tipo_identificacion}-${base.numero_identificacion}).`} ayuda={<AyudaModulo guia={guia("duplicados")} />} />

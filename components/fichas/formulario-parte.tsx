@@ -10,6 +10,7 @@ type Valores = {
   apellidos?: string | null;
   razon_social?: string | null;
   funciones?: string[];
+  segmento?: string;
   fecha_nacimiento?: string | null;
   telefono?: string | null;
   correo?: string | null;
@@ -25,6 +26,17 @@ export function FormularioParte({ valores, tiposId, funciones, empresas, verSens
   return (
     <FormularioAccion accion={guardarParte} boton={valores.id ? "Guardar cambios" : "Crear ficha"} ocultos={ocultos}>
       {!valores.id && empresas && empresas.length > 1 && <Seleccion nombre="empresa" etiqueta="Empresa" opciones={empresas} />}
+      <Seleccion
+        nombre="segmento"
+        etiqueta="Segmento"
+        opciones={[
+          { valor: "interno", etiqueta: "Interno: socio, trabajador o empresa del grupo" },
+          { valor: "externo", etiqueta: "Externo: aseguradora, corredor, taller u otro tercero" },
+        ]}
+        valor={valores.segmento ?? "interno"}
+        vacio={false}
+        ayuda="La lista de Personas muestra primero los internos."
+      />
       <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
         <Seleccion nombre="tipo_identificacion" etiqueta="Tipo" opciones={tiposId} valor={valores.tipo_identificacion ?? (natural ? "V" : "J")} vacio={false} />
         <Entrada nombre="numero_identificacion" etiqueta={natural ? "Cédula / pasaporte" : "RIF"} valor={valores.numero_identificacion} />

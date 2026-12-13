@@ -323,6 +323,7 @@ model partes {
   apellidos                                                      String?                @db.VarChar(120)
   razon_social                                                   String?                @db.VarChar(200)
   funciones                                                      String[]               @default([])
+  segmento                                                       String                 @default("interno") @db.VarChar(10)
   fecha_nacimiento                                               DateTime?              @db.Date
   telefono                                                       String?                @db.VarChar(40)
   correo                                                         String?                @db.VarChar(120)

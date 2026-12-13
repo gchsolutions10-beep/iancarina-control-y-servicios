@@ -30,6 +30,7 @@ export const parteSchema = z
     apellidos: textoOpcional(120),
     razon_social: textoOpcional(200),
     funciones: z.array(z.string().trim().min(1).max(120)),
+    segmento: z.enum(["interno", "externo"], { message: "Elige interno o externo" }).default("interno"),
     fecha_nacimiento: fechaOpcional,
     telefono: textoOpcional(40),
     correo,

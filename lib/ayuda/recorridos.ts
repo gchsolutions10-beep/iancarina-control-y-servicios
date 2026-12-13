@@ -38,6 +38,7 @@ const filtros = (que: string): PasoRecorrido => ({ ancla: a("filtros"), titulo: 
 const tabla = (texto: string): PasoRecorrido => ({ ancla: a("tabla"), titulo: "La lista", texto });
 const tarjetas = (texto: string): PasoRecorrido => ({ ancla: a("tarjetas"), titulo: "Tarjetas de control", texto });
 const historial: PasoRecorrido = { ancla: s("Historial"), titulo: "Historial", texto: "Quién cambió qué y cuándo. Sale de la bitácora y nadie lo puede modificar." };
+const pestanas = (cuales: string): PasoRecorrido => ({ ancla: a("pestanas"), titulo: "Pestañas", texto: `La ficha se divide en pestañas: ${cuales}. El número indica cuántos registros tiene cada una. Pulse una para verla.` });
 const documentos: PasoRecorrido = { ancla: s("Documentos y fotografías"), titulo: "Documentos y fotos", texto: "Suba cédulas, pólizas, recibos o fotos. Quedan guardados de forma privada y se ven desde aquí." };
 
 /** Campo de un formulario por su nombre (se resalta con su etiqueta; si está plegado, se despliega). */
@@ -101,6 +102,7 @@ export const RECORRIDOS: Recorrido[] = [
     titulo: "Fichas de personas",
     pasos: [
       { ancla: a("titulo"), titulo: "Personas y empresas", texto: "Una sola ficha por persona u organización. Aquí están los asegurados, beneficiarios y propietarios, y también las aseguradoras, corredores, talleres y transportistas." },
+      { ancla: a("segmento"), titulo: "Internos y externos", texto: "Internos: socios, trabajadores y empresas del grupo (lo que más se consulta; se ven primero). Externos: aseguradoras, corredores, talleres y otros terceros. «Todos» muestra ambos. Si busca a alguien y no aparece, mire el número del otro grupo." },
       { ancla: a("acciones"), titulo: "Nueva ficha", texto: "Para registrar a alguien nuevo. Antes, búsquelo: si ya existe, use esa ficha." },
       filtros("por nombre o cédula/RIF"),
       tabla("Pulse un nombre para abrir su ficha: datos, documentos, pólizas, siniestros e historial."),
@@ -112,6 +114,7 @@ export const RECORRIDOS: Recorrido[] = [
     ruta: /^\/personas\/\d+$/,
     titulo: "Ficha de persona",
     pasos: [
+      pestanas("datos, vehículos y propiedades, pólizas, siniestros, documentos e historial"),
       { ancla: s("Datos"), titulo: "Datos", texto: "Identificación y contacto. Puede corregirlos y pulsar «Guardar». Los datos personales solo los ve quien tiene ese permiso." },
       { ancla: a("acciones"), titulo: "Estado y fusión", texto: "Si esta persona quedó registrada dos veces, «Fusionar con otra ficha» deja una sola sin perder nada." },
       { ancla: s("Vehículos y propiedades"), titulo: "Sus bienes", texto: "Vehículos y propiedades donde figura como propietario o responsable." },
@@ -128,6 +131,7 @@ export const RECORRIDOS: Recorrido[] = [
     pasos: [
       { ancla: a("tipo-ficha"), titulo: "¿Persona o empresa?", texto: "Elija «Persona natural» para una persona, o «Empresa / organización» para una aseguradora, corredor, taller o transportista." },
       { ancla: c("empresa"), titulo: "Empresa", texto: "A cuál de sus empresas pertenece esta ficha. Cada empresa tiene sus propias fichas." },
+      { ancla: c("segmento"), titulo: "Interno o externo", texto: "Interno si es socio, trabajador o empresa del grupo; externo si es una aseguradora, corredor, taller u otro tercero. Viene en interno." },
       { ancla: c("tipo_identificacion"), titulo: "Tipo de documento", texto: "V o E para cédula, P para pasaporte, J o G para RIF." },
       { ancla: c("numero_identificacion"), titulo: "Número", texto: "Con o sin puntos y guiones: el sistema los quita. No deja repetir el mismo número en la empresa." },
       { ancla: c("nombres"), titulo: "Nombres y apellidos", texto: "Tal como aparecen en la cédula. Se guardan en mayúsculas." },
@@ -193,6 +197,7 @@ export const RECORRIDOS: Recorrido[] = [
     ruta: /^\/activos\/vehiculos\/\d+$/,
     titulo: "Ficha del vehículo",
     pasos: [
+      pestanas("datos, titulares, pólizas, siniestros, documentos, venta o baja e historial"),
       { ancla: s("Datos del vehículo"), titulo: "Datos", texto: "Placa, marca, modelo, tipo y toneladas. Corrija y pulse «Guardar» si hace falta." },
       { ancla: s("Propietario y responsable"), titulo: "Propietario y responsable", texto: "Quién es el dueño legal y quién responde por el vehículo. Al registrar uno nuevo, el anterior queda en el historial." },
       documentos,
@@ -230,6 +235,7 @@ export const RECORRIDOS: Recorrido[] = [
     ruta: /^\/activos\/propiedades\/\d+$/,
     titulo: "Ficha de la propiedad",
     pasos: [
+      pestanas("datos, titulares, pólizas, siniestros, documentos, venta o baja e historial"),
       { ancla: s("Propietario y responsable"), titulo: "Titulares", texto: "Propietario y responsable, con su historial." },
       documentos,
       { ancla: s("Pólizas"), titulo: "Pólizas", texto: "En qué pólizas está asegurada." },
@@ -269,6 +275,7 @@ export const RECORRIDOS: Recorrido[] = [
     ruta: /^\/polizas\/\d+$/,
     titulo: "Póliza",
     pasos: [
+      pestanas("vigencias, datos, documentos e historial"),
       { ancla: s("Vigencias"), titulo: "Vigencias", texto: "Cada año es una vigencia con sus asegurados, primas y endosos. Pulse una para trabajar en ella." },
       { ancla: s("Datos de la póliza"), titulo: "Datos", texto: "Aseguradora, ramo y descripción." },
       documentos,
@@ -340,6 +347,7 @@ export const RECORRIDOS: Recorrido[] = [
     ruta: /^\/siniestros\/\d+$/,
     titulo: "Expediente de siniestro",
     pasos: [
+      pestanas("etapas, afectados y póliza, importes y cobro, actuaciones, documentos, datos e historial"),
       { ancla: s("Etapas"), titulo: "Etapas", texto: "El camino del expediente (aviso, inspección, reparación, reembolso…). Cuando una etapa termine, pulse «Terminar etapa y pasar a la siguiente». Le avisa si falta un documento." },
       { ancla: s("Afectados y póliza"), titulo: "Afectados y póliza", texto: "Quién o qué resultó afectado. «Vincular póliza» indica qué póliza y cobertura responde; el sistema le muestra las que estaban vigentes ese día." },
       { ancla: s("Límites de la póliza"), titulo: "Límites", texto: "Cuánto queda disponible de la póliza. Avisa al llegar al 80 % y bloquea al pasarse." },
@@ -369,6 +377,7 @@ export const RECORRIDOS: Recorrido[] = [
     ruta: /^\/finanzas\/primas\/\d+$/,
     titulo: "Pago de una prima",
     pasos: [
+      pestanas("pagos (o cobros), origen y movimientos, e historial"),
       { ancla: s("Origen"), titulo: "De dónde viene", texto: "De qué póliza, endoso o siniestro es este saldo." },
       { ancla: c("fecha"), titulo: "Registrar un pago", texto: "Escriba la fecha del pago." },
       { ancla: c("monto"), titulo: "Monto", texto: "Viene con el saldo completo; cámbielo si es un pago parcial." },

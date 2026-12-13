@@ -4,6 +4,7 @@ import { AyudaModulo } from "@/components/ayuda/ayuda-modulo";
 import { SeccionDocumentos } from "@/components/fichas/documentos";
 import { FormularioBaja, FormularioPropiedad } from "@/components/fichas/formularios-activos";
 import { Historial } from "@/components/fichas/historial";
+import { Pestanas } from "@/components/fichas/pestanas";
 import { SeccionPolizas } from "@/components/polizas/seccion-polizas";
 import { polizasDe } from "@/lib/polizas/datos";
 import { SeccionSiniestros } from "@/components/siniestros/seccion-siniestros";
@@ -61,32 +62,48 @@ export default async function FichaPropiedad({ params, searchParams }: PageProps
           <MensajeEstado tipo="error">Dada de baja por {p.motivo_baja} el {p.fecha_baja}. Se conserva en el historial.</MensajeEstado>
         </div>
       )}
-      <div className="flex flex-col gap-6">
-        <Seccion titulo="Datos de la propiedad">
-          {registrar && activa ? (
-            <FormularioPropiedad p={p} tipos={tipos} />
-          ) : (
-            <Datos
-              filas={[
-                ["Tipo", p.tipo_inmueble],
-                ["Dirección", p.direccion],
-                ["Valor declarado", p.valor_declarado ? `${p.moneda} ${Number(p.valor_declarado).toLocaleString("es-VE", { minimumFractionDigits: 2 })}` : null],
-                ["Observaciones", p.observaciones],
-              ]}
-            />
-          )}
-        </Seccion>
-        <SeccionTitulares tipo="propiedad" id={id} titularidades={titulares} partes={partes} puedeRegistrar={registrar} activo={activa} />
-        <SeccionDocumentos ficha={{ tipo: "propiedad", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} />
-        {registrar && activa && (
-          <Seccion titulo="Venta o baja" descripcion="La propiedad no se borra: queda con su fecha y motivo en el historial.">
-            <FormularioBaja tipo="propiedad" id={id} />
-          </Seccion>
-        )}
-        <SeccionPolizas filas={polizas} hoy={hoyPlanta()} />
-        <SeccionSiniestros filas={siniestros} />
-        <Historial eventos={historial} />
-      </div>
+      <Pestanas
+        pestanas={[
+          {
+            id: "datos",
+            titulo: "Datos",
+            contenido: (
+              <Seccion titulo="Datos de la propiedad">
+                {registrar && activa ? (
+                  <FormularioPropiedad p={p} tipos={tipos} />
+                ) : (
+                  <Datos
+                    filas={[
+                      ["Tipo", p.tipo_inmueble],
+                      ["Dirección", p.direccion],
+                      ["Valor declarado", p.valor_declarado ? `${p.moneda} ${Number(p.valor_declarado).toLocaleString("es-VE", { minimumFractionDigits: 2 })}` : null],
+                      ["Observaciones", p.observaciones],
+                    ]}
+                  />
+                )}
+              </Seccion>
+            ),
+          },
+          { id: "titulares", titulo: "Titulares", cuenta: titulares.length, contenido: <SeccionTitulares tipo="propiedad" id={id} titularidades={titulares} partes={partes} puedeRegistrar={registrar} activo={activa} /> },
+          { id: "polizas", titulo: "Pólizas", cuenta: polizas.length, contenido: <SeccionPolizas filas={polizas} hoy={hoyPlanta()} /> },
+          { id: "siniestros", titulo: "Siniestros", cuenta: siniestros.length, contenido: <SeccionSiniestros filas={siniestros} /> },
+          { id: "documentos", titulo: "Documentos", cuenta: documentos.length, contenido: <SeccionDocumentos ficha={{ tipo: "propiedad", id }} documentos={documentos} puedeRegistrar={registrar} puedeConfidencial={sensibles} tipos={tiposDoc} /> },
+          ...(registrar && activa
+            ? [
+                {
+                  id: "baja",
+                  titulo: "Venta o baja",
+                  contenido: (
+                  <Seccion titulo="Venta o baja" descripcion="La propiedad no se borra: queda con su fecha y motivo en el historial.">
+                    <FormularioBaja tipo="propiedad" id={id} />
+                  </Seccion>
+                  ),
+                },
+              ]
+            : []),
+          { id: "historial", titulo: "Historial", contenido: <Historial eventos={historial} /> },
+        ]}
+      />
     </main>
   );
 }

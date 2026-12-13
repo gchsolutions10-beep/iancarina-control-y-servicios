@@ -29,7 +29,8 @@ export async function modelosConMarca() {
 }
 
 // ---------------------------------------------------------------- personas
-export type FiltroPartes = { empresas: string[]; q: string; tipo: "" | "natural" | "juridica"; pagina: number };
+export type Segmento = "interno" | "externo";
+export type FiltroPartes = { empresas: string[]; q: string; tipo: "" | "natural" | "juridica"; segmento: "" | Segmento; pagina: number };
 
 export async function listarPartes(f: FiltroPartes) {
   const q = f.q.trim();
@@ -48,17 +49,21 @@ export async function listarPartes(f: FiltroPartes) {
         }
       : {}),
   };
-  const [total, filas] = await Promise.all([
-    db.partes.count({ where }),
+  const [total, filas, grupos] = await Promise.all([
+    db.partes.count({ where: { ...where, ...(f.segmento ? { segmento: f.segmento } : {}) } }),
     db.partes.findMany({
-      where,
+      where: { ...where, ...(f.segmento ? { segmento: f.segmento } : {}) },
       orderBy: [{ razon_social: "asc" }, { apellidos: "asc" }, { nombres: "asc" }],
       skip: (f.pagina - 1) * POR_PAGINA,
       take: POR_PAGINA,
-      select: { id: true, empresa: true, tipo: true, tipo_identificacion: true, numero_identificacion: true, nombres: true, apellidos: true, razon_social: true, funciones: true, estado: true },
+      select: { id: true, empresa: true, tipo: true, tipo_identificacion: true, numero_identificacion: true, nombres: true, apellidos: true, razon_social: true, funciones: true, segmento: true, estado: true },
     }),
+    // Cuántas hay en cada segmento con los mismos filtros: se ve si lo buscado está en el otro.
+    db.partes.groupBy({ by: ["segmento"], where, _count: { _all: true } }),
   ]);
-  return { total, filas: filas.map((p) => ({ ...p, id: n(p.id), nombre: nombreParte(p) })) };
+  const porSegmento = { interno: 0, externo: 0 };
+  for (const g of grupos) if (g.segmento === "interno" || g.segmento === "externo") porSegmento[g.segmento] = g._count._all;
+  return { total, porSegmento, filas: filas.map((p) => ({ ...p, id: n(p.id), nombre: nombreParte(p) })) };
 }
 
 export async function obtenerParte(id: number) {
