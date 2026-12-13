@@ -22,7 +22,7 @@ export default async function NuevaPoliza({ searchParams }: PageProps<"/polizas/
 
   if (!elegida) {
     return (
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+      <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <Encabezado volver={{ href: "/polizas/lista", etiqueta: "Pólizas" }} titulo="Nueva póliza" subtitulo="¿De qué empresa es la póliza?" />
         <div data-recorrido="elegir-empresa" className="flex flex-wrap gap-2">
           {f.empresasRegistrar.map((e) => (
@@ -37,7 +37,7 @@ export default async function NuevaPoliza({ searchParams }: PageProps<"/polizas/
 
   const [aseguradoras, listaRamos, partes] = await Promise.all([opcionesAseguradoras(elegida), ramos(), opcionesPartes(elegida)]);
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado volver={{ href: "/polizas/lista", etiqueta: "Pólizas" }} titulo="Nueva póliza" subtitulo={f.nombreEmpresa(elegida)} />
       <Seccion titulo="Datos de la póliza" descripcion="Se crea con su primera vigencia en preparación. Después agregas asegurados, coberturas y tarifas, calculas y confirmas.">
         {aseguradoras.length === 0 ? (

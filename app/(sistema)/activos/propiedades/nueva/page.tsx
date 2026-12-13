@@ -14,7 +14,7 @@ export default async function NuevaPropiedad({ searchParams }: PageProps<"/activ
   const f = await leerFiltros(usuario, await searchParams);
   if (f.empresasRegistrar.length === 0) redirect("/sin-acceso");
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado volver={{ href: "/activos/propiedades", etiqueta: "Propiedades" }} titulo="Nueva propiedad" />
       <Seccion titulo="Datos de la propiedad" descripcion="Después de crearla podrás registrar su propietario, fotos y documentos.">
         <FormularioPropiedad p={{}} empresas={f.empresasRegistrar} tipos={await valoresCatalogo("tipo_inmueble")} />

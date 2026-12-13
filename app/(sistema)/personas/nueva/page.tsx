@@ -26,7 +26,7 @@ export default async function NuevaParte({ searchParams }: PageProps<"/personas/
   );
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado volver={{ href: "/personas/fichas", etiqueta: "Personas" }} titulo="Nueva ficha" />
       <nav data-recorrido="tipo-ficha" className="mb-4 flex gap-2" aria-label="Tipo de ficha">
         {pestana("natural", "Persona natural")}

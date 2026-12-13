@@ -36,7 +36,7 @@ export default async function ListaSiniestros({ searchParams }: PageProps<"/sini
   const transporte = sujeto === "transporte";
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         titulo={transporte ? "Transporte contratado" : "Siniestros"}
         subtitulo={transporte ? "Pérdidas de mercancía con transportistas externos (no los cubre la póliza propia salvo vínculo explícito)" : `${total} expedientes`}

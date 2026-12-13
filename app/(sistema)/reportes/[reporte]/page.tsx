@@ -61,7 +61,7 @@ export default async function PaginaReporte({ params, searchParams }: PageProps<
     });
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 print:max-w-none print:p-0">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 print:max-w-none print:p-0">
       {imprimir && <ImprimirAlCargar />}
       <Encabezado
         volver={imprimir ? undefined : { href: "/reportes/lista", etiqueta: "Reportes" }}

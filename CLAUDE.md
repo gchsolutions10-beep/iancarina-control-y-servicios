@@ -62,6 +62,10 @@ del sistema (login, usuarios, ajustes, componentes) se copió de ahí y ya no se
   propuesta base de mercado (`docs/REGLAS-Y-PENDIENTES.md` §2, autorizada por GCH), cargada como reglas
   configurables marcadas «Propuesta». Si falta un parámetro, el cálculo queda como simulación y la
   confirmación financiera se bloquea con un mensaje que dice qué falta.
+- Estructura de pantalla (`components/sistema/estructura.tsx`): menú lateral a la izquierda agrupado por tema
+  (secciones de `lib/modulos.ts`), barra superior con búsqueda global (`/buscar`), avisos y tema; ancho completo,
+  riel de íconos en tableta y cajón en el teléfono. Fichas largas en pestañas (`components/fichas/pestanas.tsx`;
+  el recorrido abre sola la pestaña de cada paso).
 - Menú corto: Inicio · una pestaña por área (`lib/modulos.ts`: hoy «Gestión de Pólizas»; luego
   «Presupuestos» con su propio permiso) · Configuración (`lib/configuracion.ts`) · Programador (base de
   datos, solo administrador) · Manual (`/manual`, guías de `lib/ayuda/guias.ts` filtradas por permisos).

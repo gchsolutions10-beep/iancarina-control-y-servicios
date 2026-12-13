@@ -15,7 +15,7 @@ export default async function Empresas() {
   const empresas = await listarEmpresas();
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <header className="mb-6 flex items-center gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-tinta sm:text-3xl">Empresas</h1>

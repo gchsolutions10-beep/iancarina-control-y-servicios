@@ -47,7 +47,7 @@ export default async function FichaVehiculo({ params, searchParams }: PageProps<
   const creado = typeof (await searchParams).creado === "string";
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         volver={{ href: "/activos/vehiculos", etiqueta: "Vehículos" }}
         titulo={`${v.placa}${v.marcaModelo ? ` · ${v.marcaModelo}` : ""}`}

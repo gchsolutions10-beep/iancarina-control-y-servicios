@@ -5,6 +5,7 @@ import { Calculator } from "lucide-react";
 import { calcularPrimas, quitarAsegurado, quitarBeneficiario, quitarParte, quitarPrimaAseguradora, quitarTarifa } from "@/actions/polizas";
 import { AyudaModulo } from "@/components/ayuda/ayuda-modulo";
 import { Historial } from "@/components/fichas/historial";
+import { Pestanas } from "@/components/fichas/pestanas";
 import { Encabezado, Insignia, Tabla } from "@/components/fichas/piezas";
 import { BotonAccion } from "@/components/formularios/boton-accion";
 import { AvisoBloqueo, Seccion } from "@/components/formularios/controles";
@@ -84,7 +85,7 @@ export default async function PeriodoPoliza({ params, searchParams }: PageProps<
   const m = p.moneda;
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         volver={{ href: `/polizas/${p.id_poliza}`, etiqueta: `Póliza ${p.numero_poliza}` }}
         titulo={`Póliza ${p.numero_poliza} · Período ${p.numero}`}
@@ -132,132 +133,252 @@ export default async function PeriodoPoliza({ params, searchParams }: PageProps<
         <Indicador etiqueta="Saldo por pagar" valor={confirmado || obligaciones.length ? formatearImporte(saldoPagar.toFixed(2), m) : "—"} detalle={borrador ? "Se genera al confirmar" : undefined} />
       </div>
 
-      <div className="flex flex-col gap-6">
-        <Seccion titulo="Tomador, contratante, pagador y corredor" descripcion="Roles explícitos: ser tomador no hace a nadie asegurado ni beneficiario.">
-          <Tabla
-            columnas={["Rol", "Persona o empresa", "Desde", "Hasta", "Endoso", ""]}
-            vacio="Sin partes registradas."
-            filas={partes.map((x) => [
-              ROLES_PERIODO[x.rol],
-              <Link key="p" href={`/personas/${x.id_parte}`} className="text-marca-700 hover:underline dark:text-marca-400">
-                {x.parte}
-              </Link>,
-              x.desde,
-              x.hasta ?? "Fin del período",
-              x.endoso ? `N.º ${x.endoso}` : "—",
-              borrador && registrar && x.rol !== "tomador" ? (
-                <BotonAccion key="q" accion={quitarParte} ocultos={{ id_periodo: String(id), rol: x.rol }} variante="fantasma">
-                  Quitar
-                </BotonAccion>
-              ) : null,
-            ])}
-          />
-          {editable && (
-            <details className="mt-4 rounded-lg border border-borde p-4">
-              <summary className="cursor-pointer text-sm font-medium text-tinta">{confirmado ? "Cambiar tomador, pagador… (endoso)" : "Asignar o reemplazar"}</summary>
-              <div className="mt-4">
-                <FormularioParte idPeriodo={id} partes={opcPartes} confirmado={confirmado} hoy={hoy} />
-              </div>
-            </details>
-          )}
-        </Seccion>
-
-        <Seccion titulo="Tarifas del período" descripcion="Tasas y primas fijas del contrato con la aseguradora. Las fórmulas (reglas de cálculo) las usan para calcular cada prima.">
-          <Tabla
-            columnas={["Cobertura", "Clase", "Tasa anual", "Prima fija anual", ""]}
-            vacio={borrador ? "Sin tarifas: el cálculo dirá qué falta. Carga la tasa o la prima fija de cada cobertura." : "Sin tarifas."}
-            filas={tarifas.map((t) => [
-              t.cobertura,
-              t.clase ?? "Todas",
-              t.tasa ? `${formatearTasa(t.tasa)} %` : "—",
-              formatearImporte(t.prima_fija, t.prima_fija ? m : undefined),
-              borrador && registrar ? (
-                <BotonAccion key="q" accion={quitarTarifa} ocultos={{ id_periodo: String(id), id: String(t.id) }} variante="fantasma">
-                  Quitar
-                </BotonAccion>
-              ) : null,
-            ])}
-          />
-          {borrador && registrar && (
-            <details className="mt-4 rounded-lg border border-borde p-4">
-              <summary className="cursor-pointer text-sm font-medium text-tinta">Agregar o reemplazar tarifa</summary>
-              <div className="mt-4">
-                <FormularioTarifa idPeriodo={id} coberturas={coberturas} clases={clases} moneda={m} />
-              </div>
-            </details>
-          )}
-        </Seccion>
-
-        <Seccion titulo="Límites (riesgos diversos)" descripcion="Límites del contrato que consumen los siniestros vinculados a este período: aviso al acercarse y bloqueo al superarlos.">
-          <Tabla
-            columnas={["Límite", "Monto", "Consumido", "Disponible", "Uso", ""]}
-            vacio="Sin límites configurados."
-            filas={limites.map((l) => [
-              <span key="l">
-                {l.descripcion ?? (l.tipo === "agregado_anual" ? "Agregado anual" : "Por bien")}
-                <span className="block text-xs text-tinta-tenue">
-                  {l.tipo === "agregado_anual" ? "Agregado anual" : "Por bien (se muestra el más usado)"} · consume {l.consume}
-                  {l.cobertura ? ` · ${l.cobertura}` : ""}
-                </span>
-              </span>,
-              <span key="m" className="tabular-nums">{formatearImporte(l.monto, l.moneda)}</span>,
-              <span key="c" className="tabular-nums">{formatearImporte(l.consumido)} ({formatearTasa(l.porcentaje)} %)</span>,
-              <span key="d" className="tabular-nums">{formatearImporte(l.disponible)}</span>,
-              <Insignia key="e" estado={`lim_${l.estado}`} />,
-              registrar && p.estado !== "anulado" ? (
-                <BotonAccion key="q" accion={quitarLimite} ocultos={{ id: String(l.id) }} variante="fantasma" confirmar="¿Desactivar este límite?">
-                  Quitar
-                </BotonAccion>
-              ) : null,
-            ])}
-          />
-          {registrar && p.estado !== "anulado" && (
-            <details className="mt-4 rounded-lg border border-borde p-4">
-              <summary className="cursor-pointer text-sm font-medium text-tinta">Agregar límite</summary>
-              <div className="mt-4">
-                <FormularioLimite idPeriodo={id} coberturas={coberturas} moneda={m} />
-              </div>
-            </details>
-          )}
-        </Seccion>
-
-        <Seccion
-          titulo="Asegurados y coberturas"
-          descripcion="Quién o qué está asegurado, desde y hasta cuándo, con la prima de cada cobertura y la regla que la calculó."
-          accion={
-            borrador && registrar ? (
-              <span data-recorrido="calcular">
-                <BotonAccion accion={calcularPrimas} ocultos={{ id_periodo: String(id) }} variante="primario">
-                  <Calculator className="size-3.5" aria-hidden /> Calcular primas
-                </BotonAccion>
-              </span>
-            ) : undefined
-          }
-        >
-          {asegurados.length === 0 ? (
-            <p className="text-sm text-tinta-suave">Todavía no hay asegurados.</p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {asegurados.map((a) => (
-                <FilaAsegurado key={a.id} a={a} idPeriodo={id} moneda={m} borrador={borrador} confirmado={confirmado} registrar={registrar} hoy={hoy} partes={opcPartes} sujetoPersona={p.sujeto === "persona"} />
-              ))}
-            </ul>
-          )}
-          {editable && (
-            <details className="mt-4 rounded-lg border border-borde p-4">
-              <summary className="cursor-pointer text-sm font-medium text-tinta">{confirmado ? "Agregar asegurado (endoso de alta)" : "Agregar asegurado"}</summary>
-              <div className="mt-4">
-                {sujetos.length === 0 ? (
-                  <p className="text-sm text-tinta-suave">No hay fichas activas para incluir. Regístralas primero en {p.sujeto === "persona" ? "Personas" : "Activos"}.</p>
+      <Pestanas
+        pestanas={[
+          {
+            id: "asegurados",
+            titulo: "Asegurados",
+            cuenta: asegurados.length,
+            contenido: (
+              <Seccion
+                titulo="Asegurados y coberturas"
+                descripcion="Quién o qué está asegurado, desde y hasta cuándo, con la prima de cada cobertura y la regla que la calculó."
+                accion={
+                  borrador && registrar ? (
+                    <span data-recorrido="calcular">
+                      <BotonAccion accion={calcularPrimas} ocultos={{ id_periodo: String(id) }} variante="primario">
+                        <Calculator className="size-3.5" aria-hidden /> Calcular primas
+                      </BotonAccion>
+                    </span>
+                  ) : undefined
+                }
+              >
+                {asegurados.length === 0 ? (
+                  <p className="text-sm text-tinta-suave">Todavía no hay asegurados.</p>
                 ) : (
-                  <FormularioAsegurado idPeriodo={id} sujeto={p.sujeto} sujetos={sujetos} coberturas={coberturas} clases={clases} confirmado={confirmado} desde={p.desde} hoy={hoy} moneda={m} />
+                  <ul className="flex flex-col gap-3">
+                    {asegurados.map((a) => (
+                      <FilaAsegurado key={a.id} a={a} idPeriodo={id} moneda={m} borrador={borrador} confirmado={confirmado} registrar={registrar} hoy={hoy} partes={opcPartes} sujetoPersona={p.sujeto === "persona"} />
+                    ))}
+                  </ul>
                 )}
-              </div>
-            </details>
-          )}
-        </Seccion>
+                {editable && (
+                  <details className="mt-4 rounded-lg border border-borde p-4">
+                    <summary className="cursor-pointer text-sm font-medium text-tinta">{confirmado ? "Agregar asegurado (endoso de alta)" : "Agregar asegurado"}</summary>
+                    <div className="mt-4">
+                      {sujetos.length === 0 ? (
+                        <p className="text-sm text-tinta-suave">No hay fichas activas para incluir. Regístralas primero en {p.sujeto === "persona" ? "Personas" : "Activos"}.</p>
+                      ) : (
+                        <FormularioAsegurado idPeriodo={id} sujeto={p.sujeto} sujetos={sujetos} coberturas={coberturas} clases={clases} confirmado={confirmado} desde={p.desde} hoy={hoy} moneda={m} />
+                      )}
+                    </div>
+                  </details>
+                )}
+              </Seccion>
+            ),
+          },
+          {
+            id: "tarifas",
+            titulo: "Tarifas y límites",
+            cuenta: tarifas.length + limites.length,
+            contenido: (
+              <>
+              <Seccion titulo="Tarifas del período" descripcion="Tasas y primas fijas del contrato con la aseguradora. Las fórmulas (reglas de cálculo) las usan para calcular cada prima.">
+                <Tabla
+                  columnas={["Cobertura", "Clase", "Tasa anual", "Prima fija anual", ""]}
+                  vacio={borrador ? "Sin tarifas: el cálculo dirá qué falta. Carga la tasa o la prima fija de cada cobertura." : "Sin tarifas."}
+                  filas={tarifas.map((t) => [
+                    t.cobertura,
+                    t.clase ?? "Todas",
+                    t.tasa ? `${formatearTasa(t.tasa)} %` : "—",
+                    formatearImporte(t.prima_fija, t.prima_fija ? m : undefined),
+                    borrador && registrar ? (
+                      <BotonAccion key="q" accion={quitarTarifa} ocultos={{ id_periodo: String(id), id: String(t.id) }} variante="fantasma">
+                        Quitar
+                      </BotonAccion>
+                    ) : null,
+                  ])}
+                />
+                {borrador && registrar && (
+                  <details className="mt-4 rounded-lg border border-borde p-4">
+                    <summary className="cursor-pointer text-sm font-medium text-tinta">Agregar o reemplazar tarifa</summary>
+                    <div className="mt-4">
+                      <FormularioTarifa idPeriodo={id} coberturas={coberturas} clases={clases} moneda={m} />
+                    </div>
+                  </details>
+                )}
+              </Seccion>
+              <Seccion titulo="Límites (riesgos diversos)" descripcion="Límites del contrato que consumen los siniestros vinculados a este período: aviso al acercarse y bloqueo al superarlos.">
+                <Tabla
+                  columnas={["Límite", "Monto", "Consumido", "Disponible", "Uso", ""]}
+                  vacio="Sin límites configurados."
+                  filas={limites.map((l) => [
+                    <span key="l">
+                      {l.descripcion ?? (l.tipo === "agregado_anual" ? "Agregado anual" : "Por bien")}
+                      <span className="block text-xs text-tinta-tenue">
+                        {l.tipo === "agregado_anual" ? "Agregado anual" : "Por bien (se muestra el más usado)"} · consume {l.consume}
+                        {l.cobertura ? ` · ${l.cobertura}` : ""}
+                      </span>
+                    </span>,
+                    <span key="m" className="tabular-nums">{formatearImporte(l.monto, l.moneda)}</span>,
+                    <span key="c" className="tabular-nums">{formatearImporte(l.consumido)} ({formatearTasa(l.porcentaje)} %)</span>,
+                    <span key="d" className="tabular-nums">{formatearImporte(l.disponible)}</span>,
+                    <Insignia key="e" estado={`lim_${l.estado}`} />,
+                    registrar && p.estado !== "anulado" ? (
+                      <BotonAccion key="q" accion={quitarLimite} ocultos={{ id: String(l.id) }} variante="fantasma" confirmar="¿Desactivar este límite?">
+                        Quitar
+                      </BotonAccion>
+                    ) : null,
+                  ])}
+                />
+                {registrar && p.estado !== "anulado" && (
+                  <details className="mt-4 rounded-lg border border-borde p-4">
+                    <summary className="cursor-pointer text-sm font-medium text-tinta">Agregar límite</summary>
+                    <div className="mt-4">
+                      <FormularioLimite idPeriodo={id} coberturas={coberturas} moneda={m} />
+                    </div>
+                  </details>
+                )}
+              </Seccion>
+              </>
+            ),
+          },
+          {
+            id: "partes",
+            titulo: "Tomador y pagador",
+            cuenta: partes.length,
+            contenido: (
+              <Seccion titulo="Tomador, contratante, pagador y corredor" descripcion="Roles explícitos: ser tomador no hace a nadie asegurado ni beneficiario.">
+                <Tabla
+                  columnas={["Rol", "Persona o empresa", "Desde", "Hasta", "Endoso", ""]}
+                  vacio="Sin partes registradas."
+                  filas={partes.map((x) => [
+                    ROLES_PERIODO[x.rol],
+                    <Link key="p" href={`/personas/${x.id_parte}`} className="text-marca-700 hover:underline dark:text-marca-400">
+                      {x.parte}
+                    </Link>,
+                    x.desde,
+                    x.hasta ?? "Fin del período",
+                    x.endoso ? `N.º ${x.endoso}` : "—",
+                    borrador && registrar && x.rol !== "tomador" ? (
+                      <BotonAccion key="q" accion={quitarParte} ocultos={{ id_periodo: String(id), rol: x.rol }} variante="fantasma">
+                        Quitar
+                      </BotonAccion>
+                    ) : null,
+                  ])}
+                />
+                {editable && (
+                  <details className="mt-4 rounded-lg border border-borde p-4">
+                    <summary className="cursor-pointer text-sm font-medium text-tinta">{confirmado ? "Cambiar tomador, pagador… (endoso)" : "Asignar o reemplazar"}</summary>
+                    <div className="mt-4">
+                      <FormularioParte idPeriodo={id} partes={opcPartes} confirmado={confirmado} hoy={hoy} />
+                    </div>
+                  </details>
+                )}
+              </Seccion>
+            ),
+          },
+          ...(confirmado || endosos.length > 0
+            ? [
+                {
+                  id: "endosos",
+                  titulo: "Endosos",
+                  cuenta: endosos.length,
+                  contenido: (
+                    <Seccion titulo="Endosos" descripcion="Altas, bajas y cambios con fecha efectiva. Prima con signo: + cobra, − devuelve.">
+                      <Tabla
+                        columnas={["N.º", "Tipo", "Fecha efectiva", "Descripción", "N.º aseguradora", "Prima", "Registró"]}
+                        vacio="Sin endosos."
+                        filas={endosos.map((e) => [
+                          e.numero,
+                          TIPOS_ENDOSO[e.tipo] ?? e.tipo,
+                          <span key="f">
+                            {e.fecha}
+                            {e.retroactivo && <span className="block text-xs text-aviso">Retroactivo</span>}
+                          </span>,
+                          <span key="d">
+                            {e.descripcion}
+                            {e.motivo && <span className="block text-xs text-tinta-suave">Motivo: {e.motivo}</span>}
+                          </span>,
+                          e.numero_aseguradora ?? "—",
+                          <span key="p" className="tabular-nums">{formatearImporte(e.prima, e.prima ? m : undefined)}</span>,
+                          e.usuario,
+                        ])}
+                      />
+                    </Seccion>
+                  ),
+                },
+              ]
+            : []),
+          ...(obligaciones.length > 0
+            ? [
+                {
+                  id: "pagos",
+                  titulo: "Primas por pagar",
+                  cuenta: obligaciones.length,
+                  contenido: (
+                    <Seccion titulo="Primas por pagar y devoluciones" descripcion="Obligaciones generadas al confirmar el período y por cada endoso con prima. El saldo sale de los pagos imputados.">
+                      <Tabla
+                        columnas={["Concepto", "Vence", "Monto", "Pagado", "Saldo", ""]}
+                        vacio=""
+                        filas={obligaciones.map((o) => [
+                          `${o.concepto === "prima" ? "Prima del período" : o.concepto === "ajuste_prima" ? "Prima de endoso" : "Devolución de endoso"}${o.endoso ? ` N.º ${o.endoso}` : ""}`,
+                          o.vencimiento,
+                          <span key="m" className="tabular-nums">{formatearImporte(o.monto, o.moneda)}</span>,
+                          <span key="i" className="tabular-nums">{formatearImporte(o.imputado)}</span>,
+                          <span key="s" className="tabular-nums font-medium">{formatearImporte(o.saldo)}</span>,
+                          <Link key="l" href={`/finanzas/primas/${o.id}`} className="text-marca-700 hover:underline dark:text-marca-400">
+                            {o.naturaleza === "por_pagar" ? "Ver y pagar" : "Ver y cobrar"}
+                          </Link>,
+                        ])}
+                      />
+                    </Seccion>
+                  ),
+                },
+              ]
+            : []),
+          ...(comparacion && p.anterior
+            ? [
+                {
+                  id: "comparacion",
+                  titulo: "Comparación",
+                  contenido: (
+                    <Seccion titulo={`Comparación con el período ${p.anterior.numero}`} descripcion="Prima neta de cada período (inicial + altas − devoluciones por bajas), por cobertura y por CECO. Solo se compara la misma moneda.">
+                      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        {comparacion.indicadores.map((x) => {
+                          const v = x.anterior !== "—" && x.actual !== "—" ? variacion(x.actual, x.anterior) : null;
+                          return (
+                            <Indicador
+                              key={x.clave}
+                              etiqueta={x.clave}
+                              valor={x.clave.startsWith("Asegurados") ? x.actual : x.clave.includes("Tasa") ? `${formatearTasa(x.actual)} %` : formatearImporte(x.actual, m)}
+                              detalle={`Antes: ${x.clave.startsWith("Asegurados") ? x.anterior : x.clave.includes("Tasa") ? `${formatearTasa(x.anterior)} %` : formatearImporte(x.anterior)}${v ? ` · ${formatearPorcentaje(v.toNumber())}` : ""}`}
+                            />
+                          );
+                        })}
+                      </div>
+                      {comparacion.porCobertura.length > 0 && <GraficaComparacion filas={comparacion.porCobertura} moneda={m} anterior={`Período ${p.anterior.numero}`} actual={`Período ${p.numero}`} />}
+                      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+                        <TablaComparacion titulo="Cobertura" filas={comparacion.porCobertura} moneda={m} />
+                        <TablaComparacion titulo="CECO" filas={comparacion.porCeco} moneda={m} />
+                      </div>
+                      {excluidos.length > 0 && (
+                        <div className="mt-5">
+                          <h3 className="mb-2 text-sm font-medium text-tinta">No pasaron a este período</h3>
+                          <Tabla columnas={["Asegurado", "Motivo"]} vacio="" filas={excluidos.map((x) => [x.sujeto, x.motivo])} />
+                        </div>
+                      )}
+                    </Seccion>
+                  ),
+                },
+              ]
+            : []),
+          { id: "historial", titulo: "Historial", contenido: <Historial eventos={historial} /> },
+        ]}
+      />
 
-        {borrador && registrar && (
+      {borrador && registrar && (
+        <div className="mt-6">
           <Seccion titulo="Confirmar período" descripcion="Recalcula, verifica que no falte nada y genera la prima por pagar a la aseguradora. Después solo se cambia por endoso.">
             <FormularioConfirmar idPeriodo={id} vencimiento={p.desde} />
             <details className="mt-5 rounded-lg border border-borde p-4">
@@ -267,82 +388,8 @@ export default async function PeriodoPoliza({ params, searchParams }: PageProps<
               </div>
             </details>
           </Seccion>
-        )}
-
-        {(confirmado || endosos.length > 0) && (
-          <Seccion titulo="Endosos" descripcion="Altas, bajas y cambios con fecha efectiva. Prima con signo: + cobra, − devuelve.">
-            <Tabla
-              columnas={["N.º", "Tipo", "Fecha efectiva", "Descripción", "N.º aseguradora", "Prima", "Registró"]}
-              vacio="Sin endosos."
-              filas={endosos.map((e) => [
-                e.numero,
-                TIPOS_ENDOSO[e.tipo] ?? e.tipo,
-                <span key="f">
-                  {e.fecha}
-                  {e.retroactivo && <span className="block text-xs text-aviso">Retroactivo</span>}
-                </span>,
-                <span key="d">
-                  {e.descripcion}
-                  {e.motivo && <span className="block text-xs text-tinta-suave">Motivo: {e.motivo}</span>}
-                </span>,
-                e.numero_aseguradora ?? "—",
-                <span key="p" className="tabular-nums">{formatearImporte(e.prima, e.prima ? m : undefined)}</span>,
-                e.usuario,
-              ])}
-            />
-          </Seccion>
-        )}
-
-        {obligaciones.length > 0 && (
-          <Seccion titulo="Primas por pagar y devoluciones" descripcion="Obligaciones generadas al confirmar el período y por cada endoso con prima. El saldo sale de los pagos imputados.">
-            <Tabla
-              columnas={["Concepto", "Vence", "Monto", "Pagado", "Saldo", ""]}
-              vacio=""
-              filas={obligaciones.map((o) => [
-                `${o.concepto === "prima" ? "Prima del período" : o.concepto === "ajuste_prima" ? "Prima de endoso" : "Devolución de endoso"}${o.endoso ? ` N.º ${o.endoso}` : ""}`,
-                o.vencimiento,
-                <span key="m" className="tabular-nums">{formatearImporte(o.monto, o.moneda)}</span>,
-                <span key="i" className="tabular-nums">{formatearImporte(o.imputado)}</span>,
-                <span key="s" className="tabular-nums font-medium">{formatearImporte(o.saldo)}</span>,
-                <Link key="l" href={`/finanzas/primas/${o.id}`} className="text-marca-700 hover:underline dark:text-marca-400">
-                  {o.naturaleza === "por_pagar" ? "Ver y pagar" : "Ver y cobrar"}
-                </Link>,
-              ])}
-            />
-          </Seccion>
-        )}
-
-        {comparacion && p.anterior && (
-          <Seccion titulo={`Comparación con el período ${p.anterior.numero}`} descripcion="Prima neta de cada período (inicial + altas − devoluciones por bajas), por cobertura y por CECO. Solo se compara la misma moneda.">
-            <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {comparacion.indicadores.map((x) => {
-                const v = x.anterior !== "—" && x.actual !== "—" ? variacion(x.actual, x.anterior) : null;
-                return (
-                  <Indicador
-                    key={x.clave}
-                    etiqueta={x.clave}
-                    valor={x.clave.startsWith("Asegurados") ? x.actual : x.clave.includes("Tasa") ? `${formatearTasa(x.actual)} %` : formatearImporte(x.actual, m)}
-                    detalle={`Antes: ${x.clave.startsWith("Asegurados") ? x.anterior : x.clave.includes("Tasa") ? `${formatearTasa(x.anterior)} %` : formatearImporte(x.anterior)}${v ? ` · ${formatearPorcentaje(v.toNumber())}` : ""}`}
-                  />
-                );
-              })}
-            </div>
-            {comparacion.porCobertura.length > 0 && <GraficaComparacion filas={comparacion.porCobertura} moneda={m} anterior={`Período ${p.anterior.numero}`} actual={`Período ${p.numero}`} />}
-            <div className="mt-5 grid gap-5 lg:grid-cols-2">
-              <TablaComparacion titulo="Cobertura" filas={comparacion.porCobertura} moneda={m} />
-              <TablaComparacion titulo="CECO" filas={comparacion.porCeco} moneda={m} />
-            </div>
-            {excluidos.length > 0 && (
-              <div className="mt-5">
-                <h3 className="mb-2 text-sm font-medium text-tinta">No pasaron a este período</h3>
-                <Tabla columnas={["Asegurado", "Motivo"]} vacio="" filas={excluidos.map((x) => [x.sujeto, x.motivo])} />
-              </div>
-            )}
-          </Seccion>
-        )}
-
-        <Historial eventos={historial} />
-      </div>
+        </div>
+      )}
     </main>
   );
 }

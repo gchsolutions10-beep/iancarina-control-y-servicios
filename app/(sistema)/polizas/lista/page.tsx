@@ -29,7 +29,7 @@ export default async function ListaPolizas({ searchParams }: PageProps<"/polizas
   const filtros = { q: f.q, empresa: f.empresa, ramo, estado: f.estado };
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         titulo="Pólizas"
         subtitulo={`${total} pólizas`}
@@ -65,7 +65,7 @@ export default async function ListaPolizas({ searchParams }: PageProps<"/polizas
           columnas={["Número", "Aseguradora", "Ramo", "Vigencia", ...(varias ? ["Empresa"] : []), "Estado"]}
           vacio="No hay pólizas con estos filtros."
           filas={filas.map((p) => [
-            <Link key="n" href={`/polizas/${p.id}`} className="font-medium text-marca-700 hover:underline dark:text-marca-400">
+            <Link key="n" href={`/polizas/${p.id}`} className="font-medium whitespace-nowrap text-marca-700 hover:underline dark:text-marca-400">
               {p.numero}
             </Link>,
             p.aseguradora,

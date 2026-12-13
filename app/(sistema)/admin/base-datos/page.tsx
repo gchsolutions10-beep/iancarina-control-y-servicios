@@ -28,7 +28,7 @@ export default async function BaseDatos() {
   const permitidos = ejemplosPermitidos();
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <SubnavegacionBaseDatos actual="/admin/base-datos" />
       <div className="flex flex-col gap-6">
         <Seccion titulo="Registros por empresa" descripcion="Lo que hay hoy en cada grupo, y debajo todas las filas relacionadas (asegurados, cálculos, pagos, documentos…).">

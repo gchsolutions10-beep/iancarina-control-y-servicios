@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Consola SQL" };
 export default async function PaginaSql() {
   await requerirPermiso("admin.sistema");
   return (
-    <main className="mx-auto w-full max-w-[96rem] flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <SubnavegacionBaseDatos actual="/admin/base-datos/sql" />
       <ConsolaSql />
     </main>

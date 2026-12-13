@@ -21,7 +21,7 @@ export default async function Ajustes() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight text-tinta sm:text-3xl">Ajustes del sistema</h1>
         <p className="mt-1 text-tinta-suave">Parámetros del sistema. Cada cambio aplica de inmediato y queda en la bitácora.</p>

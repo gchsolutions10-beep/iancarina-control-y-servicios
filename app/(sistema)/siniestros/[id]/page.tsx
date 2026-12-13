@@ -48,7 +48,7 @@ export default async function FichaSiniestro({ params, searchParams }: PageProps
 
   if (s.confidencial && !sensibles) {
     return (
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+      <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <Encabezado volver={volver} titulo={s.numero} subtitulo={s.tipo.nombre} />
         <AvisoBloqueo>
           <Lock className="mr-1 inline size-4" aria-hidden /> Expediente confidencial (siniestro de persona). Solo lo ven quienes tienen el permiso «Ver datos personales» en esta empresa.
@@ -91,7 +91,7 @@ export default async function FichaSiniestro({ params, searchParams }: PageProps
   const etapaHecha = (id_etapa: number) => s.etapas.some((e) => e.id_etapa === id_etapa && e.fin);
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         volver={volver}
         titulo={`${s.numero} · ${s.tipo.nombre}`}

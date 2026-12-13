@@ -40,7 +40,7 @@ export default async function DatosTabla({ params, searchParams }: PageProps<"/a
   };
 
   return (
-    <main className="mx-auto w-full max-w-[96rem] flex-1 px-4 py-6 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Link href="/admin/base-datos/tablas" className="inline-flex items-center gap-1 rounded-md text-sm text-tinta-suave hover:text-tinta">
         <ChevronLeft className="size-4" aria-hidden />
         Tablas y vistas

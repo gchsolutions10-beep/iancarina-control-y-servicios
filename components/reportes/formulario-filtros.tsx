@@ -24,6 +24,7 @@ export function FormularioFiltros({ accion, etiqueta, children }: { accion: stri
   return (
     <form
       data-recorrido="filtros"
+      className="mb-4 flex flex-wrap items-end gap-3 *:min-w-44 *:flex-1 [&>label:first-child]:flex-[2]"
       method="get"
       action={accion}
       aria-label={etiqueta}

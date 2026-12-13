@@ -21,7 +21,7 @@ export default async function Renovaciones({ searchParams }: PageProps<"/polizas
   const varias = f.opcionesEmpresa.length > 1;
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado titulo="Renovación anual" subtitulo={`Vigencias que terminan en los próximos ${dias} días o ya terminaron sin renovarse`} ayuda={<AyudaModulo guia={guia("renovaciones")} />} />
       <div className="flex flex-col gap-6">
         <Seccion titulo="En preparación" descripcion="Renovaciones creadas que falta revisar y confirmar.">

@@ -16,7 +16,7 @@ export default async function ListaReportes() {
   const usuario = await requerirSesion();
   if (empresasDe(usuario, "seguros.ver").length === 0) redirect("/sin-acceso");
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado titulo="Reportes" subtitulo="Elija un reporte, combine los filtros y expórtelo a Excel o imprímalo como PDF." ayuda={<AyudaModulo guia={guia("reportes")} />} />
       <ul data-recorrido="tabla-reportes" className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {[{ id: "tablero", titulo: "Tablero gerencial", descripcion: "Primas y sumas aseguradas vigentes, saldos, siniestros por mes y próximos vencimientos.", href: "/reportes/tablero" }, ...REPORTES.map((r) => ({ id: r.id, titulo: r.titulo, descripcion: r.descripcion, href: `/reportes/${r.id}` }))].map((r) => (

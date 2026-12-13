@@ -65,6 +65,7 @@
   --color-exito: var(--exito);
   --color-error: var(--error);
   --color-aviso: var(--aviso);
+  --color-viz-a: var(--viz-a);
 }
 
 :root {
@@ -145,3 +146,64 @@ body {
   background: var(--fondo);
   color: var(--tinta);
 }
+
+/* ==== Estructura: menú lateral + contenido (components/sistema/estructura.tsx) ====
+   Celular (<768): menú escondido, se abre encima con ☰.
+   Tablet (768–1023): menú compacto (íconos) fijo a la izquierda; ☰ lo abre completo encima.
+   Computadora (≥1024): menú completo en su columna, o compacto si el usuario lo contrae. */
+.estructura { min-height: 100dvh; }
+.menu-lateral {
+  position: fixed; inset-block: 0; left: 0; z-index: 40; width: 268px;
+  display: flex; flex-direction: column; background: var(--superficie);
+  border-right: 1px solid var(--borde); transform: translateX(-100%);
+  transition: transform 0.2s ease, width 0.2s ease;
+}
+.estructura[data-abierto] .menu-lateral { transform: none; box-shadow: 0 0 40px rgb(28 25 23 / 0.18); }
+.menu-velo { display: none; }
+.estructura[data-abierto] .menu-velo { display: block; position: fixed; inset: 0; z-index: 30; background: rgb(28 25 23 / 0.4); }
+.estructura-contenido { display: flex; min-width: 0; min-height: 100dvh; flex-direction: column; }
+.boton-compacto { display: none; }
+.solo-rail { display: none; }
+.menu-titulo { margin: 14px 0 4px; padding: 0 10px; font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinta-tenue); white-space: nowrap; }
+.menu-opcion {
+  display: flex; align-items: center; gap: 10px; border-radius: 8px; padding: 7px 10px;
+  font-size: 14px; color: var(--tinta-suave); white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease;
+}
+.menu-opcion:hover { background: var(--superficie-2); color: var(--tinta); }
+.menu-opcion.activa { background: var(--color-marca-50); color: var(--color-marca-600); font-weight: 600; }
+.menu-opcion:focus-visible, .menu-accion:focus-visible { outline: 2px solid var(--color-marca-600); outline-offset: -2px; }
+.menu-accion { display: inline-flex; flex: 1; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 8px; font-size: 13px; color: var(--tinta-suave); }
+.menu-accion:hover { background: var(--superficie-2); color: var(--tinta); }
+:root[data-tema="oscuro"] .menu-opcion.activa { background: rgb(231 42 24 / 0.16); color: var(--color-marca-400); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .menu-opcion.activa { background: rgb(231 42 24 / 0.16); color: var(--color-marca-400); } }
+
+/* Modo compacto (solo íconos): tablet siempre que no esté abierto; computadora si el usuario lo eligió. */
+@media (min-width: 768px) {
+  .menu-lateral { transform: none; }
+  .estructura-contenido { padding-left: 72px; }
+  .estructura:not([data-abierto]) .menu-lateral { width: 72px; }
+  .estructura:not([data-abierto]) .menu-lateral .solo-ancho { display: none; }
+  .estructura:not([data-abierto]) .menu-lateral .solo-rail { display: block; }
+  .estructura:not([data-abierto]) .menu-lateral .menu-opcion { justify-content: center; padding: 9px 0; }
+  .estructura:not([data-abierto]) .menu-lateral .menu-titulo { margin: 8px 6px; padding: 0; height: 1px; background: var(--borde); }
+  .estructura:not([data-abierto]) .menu-lateral .cerrar-menu { display: none; }
+}
+@media (min-width: 1024px) {
+  .estructura { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .menu-lateral { position: sticky; top: 0; height: 100dvh; transform: none; box-shadow: none !important; }
+  .estructura-contenido { padding-left: 0; }
+  .estructura .menu-lateral, .estructura:not([data-abierto]) .menu-lateral { width: 248px; }
+  .estructura:not([data-compacto]) .menu-lateral .solo-ancho { display: revert; }
+  .estructura:not([data-compacto]) .menu-lateral .solo-rail { display: none; }
+  .estructura:not([data-compacto]) .menu-lateral .menu-opcion { justify-content: flex-start; padding: 7px 10px; }
+  .estructura:not([data-compacto]) .menu-lateral .menu-titulo { margin: 14px 0 4px; padding: 0 10px; height: auto; background: none; }
+  .estructura[data-compacto] .menu-lateral { width: 72px; }
+  .estructura[data-compacto] .menu-lateral .solo-ancho { display: none; }
+  .estructura[data-compacto] .menu-lateral .solo-rail { display: block; }
+  .estructura[data-compacto] .menu-lateral .menu-opcion { justify-content: center; padding: 9px 0; }
+  .estructura[data-compacto] .menu-lateral .menu-titulo { margin: 8px 6px; padding: 0; height: 1px; background: var(--borde); }
+  .menu-velo, .cerrar-menu, .boton-menu { display: none !important; }
+  .boton-compacto { display: inline-flex; }
+}
+@media (prefers-reduced-motion: reduce) { .menu-lateral { transition: none; } }
+@media print { .estructura { display: block; } .estructura-contenido { padding-left: 0; } }

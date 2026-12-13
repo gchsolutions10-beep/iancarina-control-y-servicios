@@ -25,7 +25,7 @@ export default async function Reglas() {
   const hoy = hoyPlanta();
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         titulo="Reglas de cálculo"
         subtitulo="Fórmulas de suma asegurada y prima, y métodos de prorrateo. Las tasas y primas fijas de cada contrato se cargan en las tarifas de cada período."

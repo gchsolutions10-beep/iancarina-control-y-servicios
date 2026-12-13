@@ -30,7 +30,7 @@ export default async function Manual() {
   for (const g of grupos) g.guias = g.guias.filter((x) => !vistas.has(x.id) && vistas.add(x.id));
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <header className="mb-8">
         <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight text-tinta sm:text-3xl">
           <BookOpen className="size-7 text-tinta-suave" aria-hidden />

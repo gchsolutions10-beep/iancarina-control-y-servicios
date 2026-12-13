@@ -34,7 +34,7 @@ export default async function Duplicados({ searchParams }: PageProps<"/personas/
   const varias = permitidas.length > 1;
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         titulo="Personas duplicadas"
         subtitulo="Fichas que podrían ser la misma persona o empresa: compárelas y fusione la duplicada en la que queda."
@@ -42,7 +42,7 @@ export default async function Duplicados({ searchParams }: PageProps<"/personas/
       />
       {varias && (
         <FormularioFiltros accion="/personas/duplicados" etiqueta="Filtrar por empresa">
-          <div className="mb-5 max-w-xs">
+          <div className="max-w-xs">
             <SelectFiltro nombre="empresa" etiqueta="Empresa" valor={elegida} opciones={permitidas.map((c) => ({ valor: c, etiqueta: nombre[c] ?? c }))} todos="Todas" />
           </div>
         </FormularioFiltros>
