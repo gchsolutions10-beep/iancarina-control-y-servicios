@@ -23,6 +23,8 @@ Una ficha por persona natural o jurídica **dentro de cada empresa** (tabla `cys
   conteo de cada uno con los mismos filtros: si lo buscado está en el otro grupo, el número lo dice.
 - Al crear la columna, las fichas con alguna función (aseguradora, corredor, taller, transportista,
   proveedor) quedaron como externas y el resto como internas. Se cambia en la ficha (queda en el historial).
+- Las **funciones** (aseguradora, corredor, taller…) son de terceros: el formulario solo las muestra con
+  «Externo» y al guardar una ficha interna quedan vacías.
 - Es solo una clasificación para buscar: no cambia cálculos, pólizas ni permisos.
 
 ## Personas duplicadas (`/personas/duplicados`, Etapa 2b)

@@ -49,7 +49,8 @@ export function FormularioParte({ valores, tiposId, funciones, empresas, verSens
       ) : (
         <>
           <Entrada nombre="razon_social" etiqueta="Razón social" valor={valores.razon_social} mayusculas />
-          <fieldset>
+          {/* Las funciones son de terceros: con «Interno» elegido no se muestran (y al guardar quedan vacías). */}
+          <fieldset className="[form:has(select[name=segmento]>option[value=interno]:checked)_&]:hidden">
             <legend className="text-sm font-medium text-tinta">Funciones</legend>
             <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
               {funciones.map((f) => (

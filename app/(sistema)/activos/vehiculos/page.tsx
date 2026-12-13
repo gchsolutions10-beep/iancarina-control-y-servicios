@@ -14,7 +14,9 @@ export const metadata: Metadata = { title: "Vehículos" };
 
 export default async function Vehiculos({ searchParams }: PageProps<"/activos/vehiculos">) {
   const usuario = await requerirSesion();
-  const f = await leerFiltros(usuario, await searchParams);
+  const leidos = await leerFiltros(usuario, await searchParams);
+  // Por defecto solo los activos; «todos» muestra también los vendidos y retirados.
+  const f = { ...leidos, estado: leidos.estado === "todos" ? "todos" : leidos.estado || "activo" };
   if (f.opcionesEmpresa.length === 0) redirect("/sin-acceso");
   const { total, filas } = await listarVehiculos(f);
   const varias = f.opcionesEmpresa.length > 1;

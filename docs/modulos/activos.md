@@ -24,3 +24,8 @@
   `personas.datos_sensibles`. A otra empresa le responde «no encontrado». Cada apertura de un
   documento (no de fotos) queda en la bitácora.
 - Retirar un documento lo oculta con motivo; el archivo y su registro se conservan.
+
+## Listas
+
+- Vehículos y Propiedades abren mostrando solo los **activos**; el filtro «Estado» permite ver vendidos,
+  retirados o «Todos» (`?estado=todos`).
