@@ -34,7 +34,7 @@ export default async function Flujos() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         titulo="Flujos de siniestros"
         subtitulo="Etapas de cada flujo con los documentos que se esperan, y el flujo que usa cada tipo de siniestro. Nada se borra: se desactiva."

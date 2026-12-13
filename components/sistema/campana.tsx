@@ -11,6 +11,8 @@ import { cn } from "@/lib/cn";
 
 const ICONOS = { poliza: FileText, prima: Wallet, cobro: HandCoins, siniestro: AlertTriangle } as const;
 const CADA_MS = 5 * 60 * 1000;
+/** Evento con la cantidad de avisos por tipo ({ poliza, prima, cobro, siniestro }). */
+export const EVENTO_AVISOS = "avisos:cuenta";
 const CLAVE_SESION = "avisos-mostrados";
 
 /**
@@ -29,6 +31,10 @@ export function Campana({ abrirSola }: { abrirSola: boolean }) {
       if (!r.ok) return;
       const { avisos: lista } = (await r.json()) as { avisos: Aviso[] };
       setAvisos(lista);
+      // El menú lateral muestra cuántos pendientes hay en cada módulo.
+      const cuenta: Record<string, number> = {};
+      for (const a of lista) cuenta[a.tipo] = (cuenta[a.tipo] ?? 0) + 1;
+      window.dispatchEvent(new CustomEvent(EVENTO_AVISOS, { detail: cuenta }));
       // No se abre sola encima de un recorrido guiado.
       if (abrirSola && lista.some((a) => a.gravedad === "vencido") && !document.documentElement.hasAttribute("data-recorrido-activo")) {
         let mostrados = false;

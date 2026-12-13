@@ -15,7 +15,7 @@ export default async function NuevoVehiculo({ searchParams }: PageProps<"/activo
   if (f.empresasRegistrar.length === 0) redirect("/sin-acceso");
   const [modelos, colores, tipos, chutos] = await Promise.all([modelosConMarca(), valoresCatalogo("color"), valoresCatalogo("tipo_vehiculo"), valoresCatalogo("clasificacion_chuto")]);
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado volver={{ href: "/activos/vehiculos", etiqueta: "Vehículos" }} titulo="Nuevo vehículo" />
       <Seccion titulo="Datos del vehículo" descripcion="Después de crearlo podrás registrar su propietario, fotos y documentos.">
         <FormularioVehiculo v={{}} empresas={f.empresasRegistrar} modelos={modelos} colores={colores} tipos={tipos} chutos={chutos} />

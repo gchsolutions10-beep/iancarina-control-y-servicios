@@ -25,7 +25,7 @@ export default async function NuevoSiniestro({ searchParams }: PageProps<"/sinie
 
   if (!empresa) {
     return (
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+      <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <Encabezado volver={volver} titulo="Nuevo expediente" subtitulo="¿De qué empresa es el siniestro?" />
         <div data-recorrido="elegir-empresa" className="flex flex-wrap gap-2">
           {f.empresasRegistrar.map((e) => (
@@ -42,7 +42,7 @@ export default async function NuevoSiniestro({ searchParams }: PageProps<"/sinie
   const tipo = tipos.find((t) => String(t.id) === params.tipo);
   if (!tipo) {
     return (
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+      <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <Encabezado volver={volver} titulo="Nuevo expediente" subtitulo={`${f.nombreEmpresa(empresa)} · ¿Qué tipo de siniestro es?`} />
         <ul data-recorrido="elegir-tipo" className="grid gap-3 sm:grid-cols-2">
           {tipos.map((t) => (
@@ -70,7 +70,7 @@ export default async function NuevoSiniestro({ searchParams }: PageProps<"/sinie
     sujeto === "transporte" ? opcionesSujetos(empresa, "vehiculo") : Promise.resolve([]),
   ]);
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado volver={volver} titulo="Nuevo expediente" subtitulo={`${f.nombreEmpresa(empresa)} · ${tipo.nombre}`} />
       <Seccion titulo="Datos del siniestro" descripcion={`Se numera solo (SIN-${hoyPlanta().slice(0, 4)}-…) y empieza en la primera etapa del flujo «${tipo.flujos.nombre}». La póliza que responde se vincula después, en el expediente.`}>
         {sujeto === "persona" && !sensibles ? (

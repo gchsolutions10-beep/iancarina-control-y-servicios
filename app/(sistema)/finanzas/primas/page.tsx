@@ -28,7 +28,7 @@ export default async function PrimasPorPagar({ searchParams }: PageProps<"/finan
   const filtros = { q: f.q, empresa: f.empresa, estado: f.estado, ver: naturaleza === "por_cobrar" ? "cobrar" : undefined };
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         titulo={naturaleza === "por_pagar" ? "Primas por pagar" : "Cuentas por cobrar"}
         subtitulo={naturaleza === "por_pagar" ? "Obligaciones con las aseguradoras por períodos y endosos confirmados" : "Reembolsos de siniestros reconocidos y devoluciones de prima por bajas"}

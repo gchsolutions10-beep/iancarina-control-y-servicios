@@ -58,7 +58,7 @@ export default async function FichaParte({ params, searchParams }: PageProps<"/p
   const absorbidas = fusiones.filter((f) => f.idDestino === id && !f.revertida);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         volver={{ href: "/personas/fichas", etiqueta: "Personas" }}
         titulo={p.nombre}

@@ -4,7 +4,7 @@ import { ChevronLeft, CircleCheck, CircleDashed, CircleMinus, CircleX, Clock, Tr
 import { cn } from "@/lib/cn";
 
 /** Encabezado de pantalla con regreso, título, subtítulo y acciones. */
-export function Encabezado({ volver, titulo, subtitulo, ayuda, acciones }: { volver?: { href: string; etiqueta: string }; titulo: ReactNode; subtitulo?: ReactNode; ayuda?: ReactNode; acciones?: ReactNode }) {
+export function Encabezado({ volver, antetitulo, titulo, subtitulo, ayuda, acciones }: { volver?: { href: string; etiqueta: string }; antetitulo?: ReactNode; titulo: ReactNode; subtitulo?: ReactNode; ayuda?: ReactNode; acciones?: ReactNode }) {
   return (
     <header className="mb-6">
       {volver && (
@@ -16,6 +16,7 @@ export function Encabezado({ volver, titulo, subtitulo, ayuda, acciones }: { vol
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
+            {antetitulo && <p className="mb-1 text-xs font-medium tracking-wide text-tinta-tenue uppercase">{antetitulo}</p>}
             <h1 data-recorrido="titulo" className="text-2xl font-semibold tracking-tight text-balance text-tinta sm:text-3xl">{titulo}</h1>
             {subtitulo && <p className="mt-1 text-sm text-tinta-suave">{subtitulo}</p>}
           </div>
@@ -101,12 +102,12 @@ export function Datos({ filas }: { filas: [string, ReactNode][] }) {
 export function Tabla({ columnas, filas, vacio }: { columnas: string[]; filas: ReactNode[][]; vacio: string }) {
   if (filas.length === 0) return <p className="rounded-lg border border-dashed border-borde-fuerte px-4 py-6 text-center text-sm text-tinta-suave">{vacio}</p>;
   return (
-    <div data-recorrido="tabla" className="overflow-x-auto rounded-lg border border-borde">
+    <div data-recorrido="tabla" className="overflow-x-auto rounded-xl border border-borde bg-superficie shadow-xs">
       <table className="w-full min-w-[36rem] text-left text-sm">
         <thead className="bg-superficie-2 text-xs text-tinta-suave">
           <tr>
             {columnas.map((c) => (
-              <th key={c} scope="col" className="px-3 py-2 font-medium">
+              <th key={c} scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">
                 {c}
               </th>
             ))}
@@ -114,7 +115,7 @@ export function Tabla({ columnas, filas, vacio }: { columnas: string[]; filas: R
         </thead>
         <tbody className="divide-y divide-borde">
           {filas.map((f, i) => (
-            <tr key={i} className="align-top">
+            <tr key={i} className="align-top even:bg-superficie-2/40 hover:bg-marca-50/60 dark:hover:bg-marca-950/20">
               {f.map((celda, j) => (
                 <td key={j} className="px-3 py-2.5 text-tinta">
                   {celda}

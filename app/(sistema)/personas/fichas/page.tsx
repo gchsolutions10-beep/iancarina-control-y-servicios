@@ -24,7 +24,7 @@ export default async function Personas({ searchParams }: PageProps<"/personas/fi
   const base = "/personas/fichas";
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         titulo="Personas y empresas"
         subtitulo={`${total} fichas`}

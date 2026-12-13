@@ -33,7 +33,7 @@ export default async function Obligacion({ params, searchParams }: PageProps<"/f
   const hecho = (await searchParams).hecho;
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         volver={{ href: cobro ? "/finanzas/primas?ver=cobrar" : "/finanzas/primas", etiqueta: cobro ? "Cuentas por cobrar" : "Primas por pagar" }}
         titulo={o.descripcion}

@@ -54,7 +54,7 @@ export default async function Tablero({ searchParams }: PageProps<"/reportes/tab
   const d = await datosTablero(f.empresas, empresasDe(usuario, "personas.datos_sensibles"), hoy, typeof params.moneda === "string" ? params.moneda : "");
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         volver={{ href: "/reportes/lista", etiqueta: "Reportes" }}
         titulo="Tablero gerencial"
@@ -63,7 +63,7 @@ export default async function Tablero({ searchParams }: PageProps<"/reportes/tab
       />
       {(f.opcionesEmpresa.length > 1 || d.monedas.length > 1) && (
         <FormularioFiltros accion="/reportes/tablero" etiqueta="Filtrar el tablero">
-          <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {f.opcionesEmpresa.length > 1 && <SelectFiltro nombre="empresa" etiqueta="Empresa" valor={f.empresa} opciones={f.opcionesEmpresa} todos="Todas" />}
             {d.monedas.length > 1 && <SelectFiltro nombre="moneda" etiqueta="Moneda de las gráficas" valor={d.moneda} opciones={d.monedas.map((m) => ({ valor: m }))} todos="Automática" />}
           </div>

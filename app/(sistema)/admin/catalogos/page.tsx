@@ -24,7 +24,7 @@ export default async function Catalogos() {
   const SUJETOS = { vehiculo: "vehículos", persona: "personas", propiedad: "propiedades" } as const;
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado titulo="Catálogos" subtitulo="Listas de los formularios. Pulsa un valor para desactivarlo o activarlo; nada se borra." ayuda={<AyudaModulo guia={guia("catalogos")} />} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Seccion titulo="Marcas y modelos de vehículos" descripcion="El modelo se elige como «Marca Modelo» en la ficha del vehículo.">

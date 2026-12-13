@@ -26,6 +26,8 @@ export type Modulo = {
   origen: string;
   /** Ruta del módulo cuando esté construido; sin ruta = "Próximamente". */
   ruta?: string;
+  /** Otras rutas que marcan este módulo como activo en el menú lateral (p. ej. cada reporte). */
+  activoEn?: string[];
 };
 
 export type Seccion = { nombre: string; modulos: Modulo[] };
@@ -53,29 +55,19 @@ export const AREAS: Area[] = [
     prefijos: ["/gestion-polizas", "/personas", "/activos", "/polizas", "/siniestros", "/finanzas", "/reportes"],
     secciones: [
       {
-        nombre: "Personas y empresas",
+        nombre: "Personas y bienes",
         modulos: [
           { id: "personas", nombre: "Fichas de personas", descripcion: "Asegurados, beneficiarios, propietarios y organizaciones, con su historial", icono: Users, permiso: "seguros.ver", origen: "cys.personas", ruta: "/personas/fichas" },
           { id: "duplicados", nombre: "Personas duplicadas", descripcion: "Comparar fichas repetidas, fusionarlas sin perder historial y revertir", icono: GitMerge, permiso: "movimientos.anular", origen: "cys.fusiones_personas", ruta: "/personas/duplicados" },
-        ],
-      },
-      {
-        nombre: "Vehículos y propiedades",
-        modulos: [
           { id: "vehiculos", nombre: "Vehículos", descripcion: "Flota propia y de terceros: ficha, propietario, fotos y documentos", icono: Car, permiso: "seguros.ver", origen: "cys.vehiculos", ruta: "/activos/vehiculos" },
           { id: "propiedades", nombre: "Propiedades", descripcion: "Casas, edificios e instalaciones asegurables", icono: Building, permiso: "seguros.ver", origen: "cys.propiedades", ruta: "/activos/propiedades" },
         ],
       },
       {
-        nombre: "Pólizas y renovaciones",
+        nombre: "Seguros",
         modulos: [
           { id: "polizas", nombre: "Pólizas", descripcion: "Vigencias, certificados, asegurados, coberturas y beneficiarios", icono: FileText, permiso: "seguros.ver", origen: "cys.polizas", ruta: "/polizas/lista" },
           { id: "renovaciones", nombre: "Renovación anual", descripcion: "Nueva vigencia con comparación contra el año anterior", icono: RefreshCcw, permiso: "seguros.ver", origen: "cys.poliza_periodos", ruta: "/polizas/renovaciones" },
-        ],
-      },
-      {
-        nombre: "Siniestros",
-        modulos: [
           { id: "siniestros", nombre: "Siniestros", descripcion: "Expedientes de personas, vehículos y propiedades con sus etapas", icono: AlertTriangle, permiso: "seguros.ver", origen: "cys.siniestros", ruta: "/siniestros/lista" },
           { id: "transporte", nombre: "Transporte contratado", descripcion: "Pérdidas de mercancía con transportistas externos", icono: Truck, permiso: "seguros.ver", origen: "cys.siniestro_transporte", ruta: "/siniestros/lista?sujeto=transporte" },
         ],
@@ -88,10 +80,10 @@ export const AREAS: Area[] = [
         ],
       },
       {
-        nombre: "Indicadores y reportes",
+        nombre: "Indicadores",
         modulos: [
           { id: "tablero", nombre: "Tablero gerencial", descripcion: "Primas, sumas aseguradas, vencimientos, siniestros y saldos", icono: LayoutDashboard, permiso: "seguros.ver", origen: "cys.poliza_periodos, cys.vw_saldos_obligaciones, cys.siniestros", ruta: "/reportes/tablero" },
-          { id: "reportes", nombre: "Reportes", descripcion: "Filtros combinados, Excel y PDF", icono: FileSpreadsheet, permiso: "seguros.ver", origen: "cys.poliza_periodos, cys.inclusiones, cys.vw_saldos_obligaciones, cys.siniestros", ruta: "/reportes/lista" },
+          { id: "reportes", nombre: "Reportes", descripcion: "Filtros combinados, Excel y PDF", icono: FileSpreadsheet, permiso: "seguros.ver", origen: "cys.poliza_periodos, cys.inclusiones, cys.vw_saldos_obligaciones, cys.siniestros", ruta: "/reportes/lista", activoEn: ["/reportes"] },
           { id: "detalle-ceco", nombre: "Detalle por CECO", descripcion: "Primas a pagar por organización y centro de costo", icono: BarChart3, permiso: "seguros.ver", origen: "cys.inclusion_coberturas, cys.endoso_lineas", ruta: "/reportes/ceco" },
         ],
       },

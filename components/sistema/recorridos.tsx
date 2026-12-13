@@ -18,6 +18,8 @@ type Caja = { top: number; left: number; width: number; height: number };
 const MARGEN = 8;
 const ANCHO_TARJETA = 360;
 
+import { EVENTO_MOSTRAR_PESTANA } from "@/components/fichas/pestanas";
+
 const visible = (el: Element) => {
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.height > 0;
@@ -36,6 +38,14 @@ function elementoDe(paso: PasoRecorrido, abrir = false): HTMLElement | null {
   const visibleYa = candidatos.map(objetivoDe).find(visible);
   if (visibleYa) return visibleYa;
   for (const el of candidatos) {
+    // En una pestaña oculta de la ficha: existe; al mostrar el paso se abre esa pestaña.
+    const panel = el.closest<HTMLElement>("[data-pestana][hidden]");
+    if (panel) {
+      if (!abrir) return objetivoDe(el);
+      window.dispatchEvent(new CustomEvent(EVENTO_MOSTRAR_PESTANA, { detail: panel.dataset.pestana }));
+      if (panel.hidden) continue;
+      if (visible(objetivoDe(el))) return objetivoDe(el);
+    }
     const plegado = el.closest("details");
     if (!plegado || plegado.open || !plegado.parentElement || !visible(plegado.parentElement)) continue;
     if (!abrir) return objetivoDe(el); // existe: se mostrará al desplegarlo

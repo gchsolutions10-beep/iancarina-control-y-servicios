@@ -13,7 +13,7 @@ export default async function Configuracion() {
   const opciones = opcionesConfiguracion(usuario);
   if (opciones.length === 0) redirect("/sin-acceso");
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <header className="mb-8 animate-entrada">
         <h1 className="text-2xl font-semibold tracking-tight text-tinta sm:text-3xl">Configuración</h1>
         <p className="mt-1 text-sm text-tinta-suave">Quién entra al sistema y cómo se comporta. Todo cambio queda en la bitácora.</p>

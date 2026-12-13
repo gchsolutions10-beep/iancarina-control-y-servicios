@@ -36,7 +36,7 @@ export default async function FichaPoliza({ params }: PageProps<"/polizas/[id]">
   const renovable = registrar && p.estado === "activa" && ultimo?.estado === "confirmado";
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <Encabezado
         volver={{ href: "/polizas/lista", etiqueta: "Pólizas" }}
         titulo={`Póliza ${p.numero}`}
